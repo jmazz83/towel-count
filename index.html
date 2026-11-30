@@ -7,9 +7,10 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-         background: #0b1615 url('bg-sc.png') no-repeat center center / min(100vw, 620px) auto;
-         background-attachment: fixed; color: #e9f2ef; }
+         background: #0b1615; color: #e9f2ef; }
   .wrap { max-width: 560px; margin: 0 auto; padding: 14px 16px 40px; position: relative; z-index: 1; }
+  .scbg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+          background: url('bg-sc.png') no-repeat center center / min(100vw, 620px) auto; }
   .pineband { position: fixed; top: 0; left: 0; right: 0; height: 168px; z-index: 0;
               pointer-events: none; background: url('pineapple-tile.png') repeat;
               background-size: 112px 112px; }
@@ -75,6 +76,7 @@
 </style>
 </head>
 <body>
+<div class="scbg"></div>
 <div class="pineband"></div>
 <div class="wrap">
   <h1>Towel Count</h1>
