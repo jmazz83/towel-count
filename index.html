@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Towel Count — Crestwood Retreat</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+         background: #0b1615 url('bg-sc.png') no-repeat center center / min(100vw, 620px) auto;
+         background-attachment: fixed; color: #e9f2ef; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 14px 16px 40px; position: relative; z-index: 1; }
+  .pineband { position: fixed; top: 0; left: 0; right: 0; height: 168px; z-index: 0;
+              pointer-events: none; background: url('pineapple-tile.png') repeat;
+              background-size: 112px 112px; }
+  h1 { font-size: 30px; margin: 6px 0 2px; color: #f0f7f4; }
+  .sub { color: #8fb3a9; font-size: 15px; margin: 0 0 4px; }
+  .thanks { font-size: 17px; margin: 8px 0 16px; color: #cfe3dc; }
+  h2 { font-size: 21px; margin: 18px 0 6px; color: #5eead4; }
+  .hint { color: #8fb3a9; font-size: 15px; margin: 0 0 14px; }
+  .row { display: flex; align-items: center; background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a;
+         border-radius: 12px; padding: 11px 14px; margin: 9px 0; }
+  .row .label { flex: 1; font-size: 18px; }
+  .row .label small { display: block; color: #7fa398; font-size: 13px; }
+  .num { font-size: 28px; font-weight: 700; min-width: 44px; text-align: center; color: #ffffff; }
+  .btn { width: 50px; height: 50px; border-radius: 50%; font-size: 30px;
+         line-height: 1; cursor: pointer; background: transparent;
+         border: 2px solid #ea580c; color: #fb923c; }
+  .btn.plus { background: #0d9488; border-color: #0d9488; color: #fff; }
+  .btn:active { opacity: 0.75; }
+  .btn:disabled { opacity: 0.3; cursor: default; }
+  .big { display: block; width: 100%; padding: 16px; margin-top: 18px; border: none;
+         border-radius: 12px; background: #c2410c; color: #fff; font-size: 19px;
+         font-weight: 700; cursor: pointer; }
+  .big:disabled { opacity: 0.6; }
+  .ghost { display: block; width: 100%; padding: 14px; margin-top: 12px;
+           border: 1px solid #2dd4bf; border-radius: 12px; background: transparent;
+           font-size: 17px; color: #5eead4; cursor: pointer; }
+  textarea { width: 100%; min-height: 64px; margin-top: 14px; padding: 12px; font-size: 16px;
+             font-family: inherit; background: rgba(22, 38, 37, 0.45); color: #e9f2ef;
+             border: 1px solid #23403a; border-radius: 12px; resize: vertical; }
+  textarea::placeholder { color: #7fa398; }
+  .card { background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a; border-radius: 12px;
+          padding: 20px; margin-top: 20px; text-align: center; }
+  .card .flag { font-size: 21px; font-weight: 700; margin: 8px 0; }
+  .card .flag.warn { color: #fbbf24; }
+  .card .flag.ok { color: #34d399; }
+  .card .flag.first { color: #8fb3a9; }
+  .card .check { font-size: 40px; color: #2dd4bf; }
+  .err { background: #3b1210; border: 1px solid #7f1d1d; color: #fca5a5;
+         border-radius: 12px; padding: 14px; margin-top: 16px; font-size: 15px; display: none; }
+  .logcard { background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a; border-radius: 12px;
+             padding: 14px 16px; margin: 10px 0; text-align: left; }
+  .logcard .date { font-size: 18px; font-weight: 700; color: #f0f7f4; }
+  .logcard .flagline { font-weight: 700; margin: 4px 0 8px; font-size: 16px; }
+  .logcard .flagline.warn { color: #fbbf24; }
+  .logcard .flagline.ok { color: #34d399; }
+  .logcard .flagline.first { color: #8fb3a9; }
+  .logcard ul { margin: 6px 0 0; padding-left: 18px; color: #cfe3dc; font-size: 15px; line-height: 1.5; }
+  .logcard .meta { color: #8fb3a9; font-size: 14px; margin: 8px 0 0; }
+  .logcard .meta b { color: #fbbf24; }
+  .row, .card, .logcard, textarea { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  [hidden] { display: none !important; }
+  @media (max-height: 760px) {
+    .wrap { padding-top: 8px; }
+    h1 { font-size: 24px; margin: 2px 0; }
+    .thanks { margin: 4px 0 10px; font-size: 15px; }
+    h2 { font-size: 18px; margin: 10px 0 4px; }
+    .hint { margin-bottom: 8px; }
+    .row { padding: 8px 12px; margin: 7px 0; }
+    .btn { width: 44px; height: 44px; font-size: 26px; }
+    .num { font-size: 24px; min-width: 38px; }
+    .big { padding: 13px; margin-top: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="pineband"></div>
+<div class="wrap">
+  <h1>Towel Count</h1>
+  <p class="sub">Crestwood Retreat &bull; Airbnb cleaner</p>
+  <p class="thanks">Thank you so much for helping!</p>
+
+  <div id="part1">
+    <h2>Part 1: On arrival &mdash; count all towels in the house</h2>
+    <p class="hint">Dirty pile + Clean ones on the racks</p>
+    <div id="arrivalRows"></div>
+    <div class="row">
+      <span class="label">Damaged or stained towels <small>0 if none</small></span>
+      <button class="btn" id="minus-damaged" onclick="step('damaged', -1, 10)" aria-label="fewer damaged">&minus;</button>
+      <span class="num" id="num-damaged">0</span>
+      <button class="btn plus" onclick="step('damaged', 1, 10)" aria-label="more damaged">+</button>
+    </div>
+    <button class="big" onclick="goTo(2)">Done &mdash; next</button>
+  </div>
+
+  <div id="part2" hidden>
+    <h2>Part 2: Clean towels placed</h2>
+    <p class="hint">How many clean towels did you leave in the house for the next guest?</p>
+    <div id="placedRows"></div>
+    <textarea id="notes" placeholder="Notes (optional)"></textarea>
+    <button class="big" id="saveBtn" onclick="save()">Save</button>
+    <button class="ghost" onclick="goTo(1)">&larr; Back</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div id="done" hidden>
+    <div class="card">
+      <div class="check">&#10003;</div>
+      <div class="flag ok" id="doneFlag">Thank you!</div>
+      <p style="color:#8fb3a9; margin: 4px 0 0;">Your entry has been saved.</p>
+    </div>
+    <button class="ghost" onclick="reset()">Start a new count</button>
+  </div>
+
+  <div id="logSection">
+    <h2>Past counts</h2>
+    <p class="hint">Newest first &mdash; from the sheet.</p>
+    <div id="log"><p class="hint">Loading&hellip;</p></div>
+  </div>
+</div>
+
+<script>
+  // The bridge: the Apps Script web app in the Towel Tracker sheet.
+  // POST saves an entry; GET ?action=log returns the last 10 entries.
+  var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbyAyBWIo1mRFc4ukKEkEwVXfwC9dbJuUEX_QU2zdTtXYDNXfsHNnXFqZBvxUbsm_T5Y/exec';
+
+  var TYPES = [
+    { key: 'bath',    label: 'Bath towels' },
+    { key: 'hand',    label: 'Hand towels' },
+    { key: 'wash',    label: 'Washcloths' },
+    { key: 'makeup',  label: 'Makeup washcloths', sub: 'black' },
+    { key: 'bathmat', label: 'Bath mat towels' }
+  ];
+  var counts = { arrival: {}, placed: {}, damaged: 0 };
+  TYPES.forEach(function (t) { counts.arrival[t.key] = 0; counts.placed[t.key] = 0; });
+
+  function rowHtml(section, t) {
+    return '<div class="row">' +
+      '<span class="label">' + t.label + (t.sub ? ' <small>(' + t.sub + ')</small>' : '') + '</span>' +
+      '<button class="btn" id="minus-' + section + '-' + t.key + '" onclick="step(\'' + section + ':' + t.key + '\', -1, 25)" aria-label="fewer">&minus;</button>' +
+      '<span class="num" id="num-' + section + '-' + t.key + '">0</span>' +
+      '<button class="btn plus" onclick="step(\'' + section + ':' + t.key + '\', 1, 25)" aria-label="more">+</button>' +
+      '</div>';
+  }
+  document.getElementById('arrivalRows').innerHTML =
+    TYPES.map(function (t) { return rowHtml('arrival', t); }).join('');
+  document.getElementById('placedRows').innerHTML =
+    TYPES.map(function (t) { return rowHtml('placed', t); }).join('');
+
+  function refreshButtons() {
+    TYPES.forEach(function (t) {
+      document.getElementById('minus-arrival-' + t.key).disabled = counts.arrival[t.key] === 0;
+      document.getElementById('minus-placed-' + t.key).disabled = counts.placed[t.key] === 0;
+    });
+    document.getElementById('minus-damaged').disabled = counts.damaged === 0;
+  }
+
+  function step(target, delta, max) {
+    if (target === 'damaged') {
+      counts.damaged = Math.max(0, Math.min(max, counts.damaged + delta));
+      document.getElementById('num-damaged').textContent = counts.damaged;
+      refreshButtons();
+      return;
+    }
+    var parts = target.split(':');
+    var section = parts[0], key = parts[1];
+    counts[section][key] = Math.max(0, Math.min(max, counts[section][key] + delta));
+    document.getElementById('num-' + section + '-' + key).textContent = counts[section][key];
+    refreshButtons();
+  }
+
+  function goTo(part) {
+    document.getElementById('part1').hidden = part !== 1;
+    document.getElementById('part2').hidden = part !== 2;
+    document.getElementById('done').hidden = true;
+    window.scrollTo(0, 0);
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function flagClass(flag) {
+    if (flag && flag.indexOf('⚠️') === 0) return 'warn';
+    if (flag === '✓ OK') return 'ok';
+    return 'first';
+  }
+
+  function logCardHtml(e) {
+    var d = new Date(e.date);
+    var dateStr = isNaN(d.getTime()) ? esc(e.date) :
+      d.toLocaleString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric',
+        hour: 'numeric', minute: '2-digit' });
+    var cls = flagClass(e.flag);
+    var html = '<div class="logcard">' +
+      '<div class="date">' + dateStr + '</div>' +
+      '<div class="flagline ' + cls + '">' + esc(e.flag) + '</div>' +
+      '<ul>';
+    TYPES.forEach(function (t) {
+      html += '<li>' + t.label + ' &mdash; ' + e.arrival[t.key] + ' in house, ' +
+        e.placed[t.key] + ' placed</li>';
+    });
+    html += '</ul>';
+    if (e.damaged > 0) {
+      html += '<p class="meta">Damaged or stained: <b>' + e.damaged + '</b></p>';
+    }
+    if (e.notes) {
+      html += '<p class="meta">Notes: ' + esc(e.notes) + '</p>';
+    }
+    return html + '</div>';
+  }
+
+  function renderLog(entries) {
+    var box = document.getElementById('log');
+    if (!entries || entries.length === 0) {
+      box.innerHTML = '<p class="hint">No counts yet &mdash; the first entry will appear here.</p>';
+      return;
+    }
+    box.innerHTML = entries.map(logCardHtml).join('');
+  }
+
+  function loadLog() {
+    return fetch(BRIDGE_URL + '?action=log')
+      .then(function (r) { return r.json(); })
+      .then(renderLog)
+      .catch(function () {
+        document.getElementById('log').innerHTML =
+          '<p class="hint">Past counts could not be loaded &mdash; new entries still save fine.</p>';
+      });
+  }
+
+  function save() {
+    var btn = document.getElementById('saveBtn');
+    var err = document.getElementById('err');
+    err.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    var data = {
+      arrival: counts.arrival,
+      placed: counts.placed,
+      damaged: counts.damaged,
+      notes: document.getElementById('notes').value
+    };
+    // text/plain keeps this a simple request (no CORS preflight).
+    fetch(BRIDGE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(data)
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || 'save failed');
+        return fetch(BRIDGE_URL + '?action=log').then(function (r) { return r.json(); });
+      })
+      .then(function (entries) {
+        var flag = (entries && entries.length) ? entries[0].flag : 'First entry — nothing to compare yet';
+        var flagEl = document.getElementById('doneFlag');
+        flagEl.textContent = flag;
+        flagEl.className = 'flag ' + flagClass(flag);
+        document.getElementById('part1').hidden = true;
+        document.getElementById('part2').hidden = true;
+        document.getElementById('done').hidden = false;
+        window.scrollTo(0, 0);
+        renderLog(entries);
+      })
+      .catch(function (e) {
+        err.textContent = 'Sorry — that did not save. Please check your connection and try again. (' + (e && e.message ? e.message : 'unknown error') + ')';
+        err.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Save';
+      });
+  }
+
+  function reset() {
+    TYPES.forEach(function (t) {
+      counts.arrival[t.key] = 0; counts.placed[t.key] = 0;
+      document.getElementById('num-arrival-' + t.key).textContent = '0';
+      document.getElementById('num-placed-' + t.key).textContent = '0';
+    });
+    counts.damaged = 0;
+    document.getElementById('num-damaged').textContent = '0';
+    document.getElementById('notes').value = '';
+    var btn = document.getElementById('saveBtn');
+    btn.disabled = false;
+    btn.textContent = 'Save';
+    refreshButtons();
+    goTo(1);
+  }
+
+  refreshButtons();
+  loadLog();
+</script>
+</body>
+</html>
