@@ -61,6 +61,25 @@
   .logcard ul { margin: 6px 0 0; padding-left: 18px; color: #cfe3dc; font-size: 15px; line-height: 1.5; }
   .logcard .meta { color: #8fb3a9; font-size: 14px; margin: 8px 0 0; }
   .logcard .meta b { color: #fbbf24; }
+
+  .staycard { background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a; border-radius: 12px;
+             padding: 12px 16px; margin: 10px 0; }
+  .stayline { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; font-size: 16px; }
+  .staylabel { color: #5eead4; font-size: 14px; min-width: 96px; }
+  .stayname { flex: 1; color: #f0f7f4; font-weight: 700; }
+  .staytime { color: #fb923c; font-weight: 700; }
+
+  .photorow { display: flex; gap: 10px; margin-top: 18px; }
+  .photobtn { flex: 1; padding: 22px 8px; border: none;
+              border-radius: 12px; background: #0d9488; color: #fff; font-size: 19px;
+              font-weight: 700; cursor: pointer; line-height: 1.25; }
+  .photobtn:active { opacity: 0.75; }
+  .photostatus { text-align: center; color: #8fb3a9; font-size: 15px; margin: 12px 0 0; }
+
+  .photogrid { display: flex; gap: 8px; margin-top: 14px; }
+  .photothumb { position: relative; flex: 1; }
+  .photothumb img { width: 100%; height: 82px; object-fit: cover; border-radius: 10px; display: block; border: 1px solid #23403a; }
+  .photothumb .x { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: #c2410c; color: #fff; font-size: 14px; line-height: 22px; text-align: center; cursor: pointer; }
   .row, .card, .logcard, textarea { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
   [hidden] { display: none !important; }
   @media (max-height: 760px) {
@@ -81,11 +100,11 @@
 <div class="pineband"></div>
 <div class="wrap">
   <h1>Towel Count</h1>
-  <p class="sub">Crestwood Retreat &bull; Airbnb cleaner</p>
+  <p class="sub" id="dateLine">Crestwood Retreat &bull; Loading&hellip;</p>
   <p class="thanks">Thank you so much for helping!</p>
 
   <div id="part1">
-    <h2>Part 1: On arrival &mdash; count all towels in the house</h2>
+    <h2>Step 1: On arrival &mdash; count all towels in the house</h2>
     <p class="hint">Dirty pile + Clean ones on the racks</p>
     <div id="arrivalRows"></div>
     <div class="row">
@@ -98,7 +117,7 @@
   </div>
 
   <div id="part2" hidden>
-    <h2>Part 2: Clean towels placed</h2>
+    <h2>Step 2: Clean towels placed</h2>
     <p class="hint">How many clean towels did you leave in the house for the next guest?</p>
     <div id="placedRows"></div>
     <textarea id="notes" placeholder="Notes (optional)"></textarea>
@@ -114,6 +133,31 @@
       <p style="color:#8fb3a9; margin: 4px 0 0;">Your entry has been saved.</p>
     </div>
     <button class="ghost" onclick="reset()">Start a new count</button>
+  </div>
+
+
+
+  <div id="part3" hidden>
+    <h2>Step 3: Upload photos</h2>
+    <input type="file" id="photoInputCamera" accept="image/*" capture="environment" hidden>
+    <input type="file" id="photoInputGallery" accept="image/*" multiple hidden>
+    <div class="photorow">
+      <button class="photobtn" onclick="document.getElementById('photoInputCamera').click()">Open camera</button>
+      <button class="photobtn" onclick="document.getElementById('photoInputGallery').click()">Upload from gallery</button>
+    </div>
+    <p class="photostatus" id="photoStatus">No photos added yet</p>
+    <div id="photoPreview" class="photogrid" hidden></div>
+    <button class="big" id="uploadBtn" onclick="uploadPhotos()">Upload</button>
+    <div class="err" id="photoErr"></div>
+    <button class="ghost" onclick="goTo(2)">&larr; Back</button>
+  </div>
+
+  <div id="staysSection" hidden>
+    <h2>Today&apos;s stays</h2>
+    <div class="staycard">
+      <div class="stayline" id="stayOutLine" hidden><span class="staylabel">Checking out</span><span class="stayname" id="stayOutName"></span><span class="staytime">10:00 AM</span></div>
+      <div class="stayline" id="stayInLine" hidden><span class="staylabel">Checking in</span><span class="stayname" id="stayInName"></span><span class="staytime">3:00 PM</span></div>
+    </div>
   </div>
 
   <div id="logSection">
@@ -176,8 +220,105 @@
   function goTo(part) {
     document.getElementById('part1').hidden = part !== 1;
     document.getElementById('part2').hidden = part !== 2;
+    document.getElementById('part3').hidden = part !== 3;
     document.getElementById('done').hidden = true;
     window.scrollTo(0, 0);
+  }
+
+  var photoCount = 0;
+  var pickedPhotos = []; // File objects, in the order picked
+  var preview = document.getElementById('photoPreview');
+  function refreshPhotoStatus() {
+    preview.hidden = photoCount === 0;
+    document.getElementById('photoStatus').textContent =
+      photoCount === 0 ? 'No photos added yet' :
+      photoCount === 1 ? '1 photo added' : photoCount + ' photos added';
+  }
+  ['photoInputCamera', 'photoInputGallery'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', function (ev) {
+      Array.prototype.forEach.call(ev.target.files, function (f) {
+        photoCount++;
+        pickedPhotos.push(f);
+        var d = document.createElement('div');
+        d.className = 'photothumb';
+        d.innerHTML = '<img src="' + URL.createObjectURL(f) + '" alt="photo"><span class="x">&times;</span>';
+        d.querySelector('.x').onclick = function () {
+          var i = pickedPhotos.indexOf(f);
+          if (i !== -1) pickedPhotos.splice(i, 1);
+          d.remove();
+          photoCount--;
+          refreshPhotoStatus();
+        };
+        preview.appendChild(d);
+      });
+      refreshPhotoStatus();
+      ev.target.value = ''; // let her pick the same file again if she wants
+    });
+  });
+
+  // Shrink a photo on the phone before upload (max 1280 px, JPEG 0.82):
+  // keeps uploads fast and Drive tidy. Returns base64 without the data: prefix.
+  function shrinkPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * scale);
+        cv.height = Math.round(img.height * scale);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(img.src);
+        resolve(cv.toDataURL('image/jpeg', 0.82).split(',')[1]);
+      };
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  function showDone() {
+    var flagEl = document.getElementById('doneFlag');
+    flagEl.textContent = savedFlag;
+    flagEl.className = 'flag ' + flagClass(savedFlag);
+    document.getElementById('part1').hidden = true;
+    document.getElementById('part2').hidden = true;
+    document.getElementById('part3').hidden = true;
+    document.getElementById('done').hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  var savedEntryDate = null; // ISO timestamp of the entry just saved, for linking photos
+  var savedFlag = 'Thank you!';
+
+  function uploadPhotos() {
+    var btn = document.getElementById('uploadBtn');
+    var err = document.getElementById('photoErr');
+    err.style.display = 'none';
+    if (pickedPhotos.length === 0) { showDone(); return; } // no photos: just finish
+    btn.disabled = true;
+    btn.textContent = 'Uploading\u2026';
+    var jobs = pickedPhotos.map(function (f, i) {
+      return shrinkPhoto(f).then(function (b64) {
+        return { name: 'photo-' + (i + 1) + '.jpg', type: 'image/jpeg', data: b64 };
+      });
+    });
+    Promise.all(jobs)
+      .then(function (photos) {
+        return fetch(BRIDGE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ photos: photos, entryDate: savedEntryDate })
+        }).then(function (r) { return r.json(); });
+      })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || 'upload failed');
+        showDone();
+      })
+      .catch(function (e) {
+        err.textContent = 'Sorry \u2014 those photos did not upload. Please check your connection and try again. Your photos are still here. (' + (e && e.message ? e.message : 'unknown error') + ')';
+        err.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Upload';
+      });
   }
 
   function esc(s) {
@@ -254,18 +395,13 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res || !res.ok) throw new Error((res && res.error) || 'save failed');
+        savedEntryDate = res.entryDate || null;
         return fetch(BRIDGE_URL + '?action=log').then(function (r) { return r.json(); });
       })
       .then(function (entries) {
-        var flag = (entries && entries.length) ? entries[0].flag : 'First entry — nothing to compare yet';
-        var flagEl = document.getElementById('doneFlag');
-        flagEl.textContent = flag;
-        flagEl.className = 'flag ' + flagClass(flag);
-        document.getElementById('part1').hidden = true;
-        document.getElementById('part2').hidden = true;
-        document.getElementById('done').hidden = false;
-        window.scrollTo(0, 0);
+        savedFlag = (entries && entries.length) ? entries[0].flag : 'First entry — nothing to compare yet';
         renderLog(entries);
+        goTo(3); // saved — now Step 3 for photos
       })
       .catch(function (e) {
         err.textContent = 'Sorry — that did not save. Please check your connection and try again. (' + (e && e.message ? e.message : 'unknown error') + ')';
@@ -284,6 +420,16 @@
     counts.damaged = 0;
     document.getElementById('num-damaged').textContent = '0';
     document.getElementById('notes').value = '';
+    pickedPhotos = [];
+    photoCount = 0;
+    preview.innerHTML = '';
+    refreshPhotoStatus();
+    savedEntryDate = null;
+    savedFlag = 'Thank you!';
+    var upBtn = document.getElementById('uploadBtn');
+    upBtn.disabled = false;
+    upBtn.textContent = 'Upload';
+    document.getElementById('photoErr').style.display = 'none';
     var btn = document.getElementById('saveBtn');
     btn.disabled = false;
     btn.textContent = 'Save';
@@ -291,8 +437,33 @@
     goTo(1);
   }
 
+  // Today's date in the header (updates itself every day).
+  document.getElementById('dateLine').textContent = 'Crestwood Retreat \u2022 ' +
+    new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+  // Today's stays from the bridge (Airbnb calendar). The section stays hidden
+  // when there is no stay today, no calendar link yet, or the fetch fails.
+  function loadStays() {
+    fetch(BRIDGE_URL + '?action=stays')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || Array.isArray(d) || (!d.checkout && !d.checkin)) return;
+        if (d.checkout) {
+          document.getElementById('stayOutName').textContent = d.checkout.name;
+          document.getElementById('stayOutLine').hidden = false;
+        }
+        if (d.checkin) {
+          document.getElementById('stayInName').textContent = d.checkin.name;
+          document.getElementById('stayInLine').hidden = false;
+        }
+        document.getElementById('staysSection').hidden = false;
+      })
+      .catch(function () { /* stays stay hidden; counts still work */ });
+  }
+
   refreshButtons();
   loadLog();
+  loadStays();
 </script>
 </body>
 </html>
