@@ -250,6 +250,41 @@ function entryForDay(s) {
   return null;
 }
 
+/* ---- photos for a turnover entry (v2.7) ----
+   Fetched on demand from ?action=photos&entry=<ISO date of the entry> and
+   cached per entry, so swiping back to a day never refetches. The response
+   is only applied if the user is still looking at that day, so a slow
+   answer can't paint photos onto the wrong day. */
+var photosCache = {};
+function loadPhotos(entryDate, day) {
+  if (photosCache[entryDate]) { fillPhotos(entryDate, day); return; }
+  fetchJSON(BRIDGE_URL + '?action=photos&entry=' + encodeURIComponent(entryDate))
+    .then(function (j) {
+      photosCache[entryDate] = (j && j.ok && Array.isArray(j.photos)) ? j.photos : [];
+      fillPhotos(entryDate, day);
+    })
+    .catch(function () { photosCache[entryDate] = []; fillPhotos(entryDate, day); });
+}
+function fillPhotos(entryDate, day) {
+  var grid = document.getElementById('photosGrid');
+  if (!grid || currentDay !== day) return;
+  var list = photosCache[entryDate] || [];
+  var note = document.getElementById('photosNote');
+  var card = document.getElementById('photosNoteCard');
+  if (!list.length) {
+    if (note) note.textContent = 'No photos uploaded for this turnover.';
+    return;
+  }
+  if (card) card.remove();
+  var html = '';
+  list.forEach(function (p) {
+    var thumb = p.thumbUrl || p.viewUrl || '';
+    var full = thumb.replace(/sz=w\d+/, 'sz=w1600');
+    html += '<img src="' + esc(thumb) + '" data-full="' + esc(full) + '" alt="' + esc(p.file || 'Turnover photo') + '">';
+  });
+  grid.innerHTML = html;
+}
+
 /* ---- 7-day strip marker ----
    Urgent (amber '!') only where the log actually shows a flag for that day,
    or a turnover day (today or past) with no log entry yet. Future days never
@@ -326,11 +361,14 @@ function render(s) {
     out += '<div class="logcard"><div class="meta">Madison&rsquo;s note</div><div class="notetext">' + esc(entry.notes) + '</div></div>';
   }
   out += turnoverHTML(isTurnover, entry);
-  /* photos: no endpoint exposes them yet — plain note until the bridge update.
-     Photos only exist for a turnover count, so the section shows on turnover
-     days where Madison saved an entry. */
+  /* photos (v2.7): live from the bridge. Photos only exist for a turnover
+     count, so the section shows on turnover days where Madison saved an entry.
+     The grid fills in when the bridge answers; with no photos the note below
+     says so instead. */
   if (entry && isTurnover) {
-    out += '<h2>Photos</h2><div class="logcard"><div class="notetext" style="color:#8fb3a9;">Photos will appear here once the bridge update lands.</div></div>';
+    out += '<h2>Photos</h2><div class="photos" id="photosGrid"></div>' +
+      '<div class="logcard" id="photosNoteCard"><div class="notetext" style="color:#8fb3a9;" id="photosNote">Loading photos&hellip;</div></div>';
+    loadPhotos(entry.date, s);
   }
   var foot = 'Stays for days other than today are from bookings as of Nov 30 &mdash; live sync coming with the bridge update.';
   if (liveFailed) foot = 'Live data couldn&rsquo;t be reached &mdash; showing bookings as of Nov 30. ' + foot;
@@ -346,6 +384,11 @@ function openLB(src) {
 }
 function closeLB() { document.getElementById('lightbox').hidden = true; }
 document.getElementById('lightbox').addEventListener('click', closeLB);
+/* tapping a turnover photo opens it bigger in the lightbox */
+document.getElementById('app').addEventListener('click', function (e) {
+  var img = e.target.closest ? e.target.closest('#photosGrid img') : null;
+  if (img) openLB(img.getAttribute('data-full') || img.src);
+});
 /* ---- swipeable day strip ----
    One long strip of day cells (30 days back, 150 days ahead of today).
    Drag it left/right with a finger; when the strip settles, the day nearest
