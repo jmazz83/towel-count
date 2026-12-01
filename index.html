@@ -67,7 +67,8 @@
   .stayline { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; font-size: 16px; }
   .staylabel { color: #5eead4; font-size: 14px; min-width: 96px; }
   .stayname { flex: 1; color: #f0f7f4; font-weight: 700; }
-  .staytime { color: #fb923c; font-weight: 700; }
+  .staytime { color: #fb923c; font-weight: 700; text-align: right; }
+  .staytime small { display: block; font-size: 13px; color: #fdba74; font-weight: 400; }
 
   .photorow { display: flex; gap: 10px; margin-top: 18px; }
   .photobtn { flex: 1; padding: 22px 8px; border: none;
@@ -155,8 +156,9 @@
   <div id="staysSection" hidden>
     <h2>Today&apos;s stays</h2>
     <div class="staycard">
-      <div class="stayline" id="stayOutLine" hidden><span class="staylabel">Checking out</span><span class="stayname" id="stayOutName"></span><span class="staytime">10:00 AM</span></div>
-      <div class="stayline" id="stayInLine" hidden><span class="staylabel">Checking in</span><span class="stayname" id="stayInName"></span><span class="staytime">3:00 PM</span></div>
+      <div class="stayline" id="stayNowLine" hidden><span class="staylabel">Staying now</span><span class="stayname" id="stayNowName"></span><span class="staytime" id="stayNowDates"></span></div>
+      <div class="stayline" id="stayOutLine" hidden><span class="staylabel">Checking out</span><span class="stayname" id="stayOutName"></span><span class="staytime" id="stayOutDates"></span></div>
+      <div class="stayline" id="stayInLine" hidden><span class="staylabel">Checking in</span><span class="stayname" id="stayInName"></span><span class="staytime" id="stayInDates"></span></div>
     </div>
   </div>
 
@@ -441,19 +443,43 @@
   document.getElementById('dateLine').textContent = 'Crestwood Retreat \u2022 ' +
     new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
+  // A stay's dates on the right: "Nov 29 \u2013 Dec 5" with the standard
+  // time underneath ("10:00 AM" / "3:00 PM"). Older bridge replies without
+  // dates fall back to the time alone.
+  function stayDatesHtml(stay) {
+    if (!stay.startDate || !stay.endDate) return stay.time || '';
+    return fmtYmd(stay.startDate) + ' \u2013 ' + fmtYmd(stay.endDate) +
+      '<small>' + stay.time + '</small>';
+  }
+
+  // "20261129" -> "Nov 29" for the stay dates.
+  function fmtYmd(ymd) {
+    var d = new Date(Number(ymd.slice(0, 4)), Number(ymd.slice(4, 6)) - 1, Number(ymd.slice(6, 8)));
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
   // Today's stays from the bridge (Airbnb calendar). The section stays hidden
-  // when there is no stay today, no calendar link yet, or the fetch fails.
+  // when the house is empty, there is no calendar link yet, or the fetch fails.
+  // Mid-stay it shows who is in the house with their dates; on a turnover day
+  // it shows both the checkout and the check-in.
   function loadStays() {
     fetch(BRIDGE_URL + '?action=stays')
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (!d || Array.isArray(d) || (!d.checkout && !d.checkin)) return;
+        if (!d || Array.isArray(d) || (!d.checkout && !d.checkin && !d.current)) return;
+        if (d.current) {
+          document.getElementById('stayNowName').textContent = d.current.name;
+          document.getElementById('stayNowDates').textContent = fmtYmd(d.current.startDate) + ' \u2013 ' + fmtYmd(d.current.endDate);
+          document.getElementById('stayNowLine').hidden = false;
+        }
         if (d.checkout) {
           document.getElementById('stayOutName').textContent = d.checkout.name;
+          document.getElementById('stayOutDates').innerHTML = stayDatesHtml(d.checkout);
           document.getElementById('stayOutLine').hidden = false;
         }
         if (d.checkin) {
           document.getElementById('stayInName').textContent = d.checkin.name;
+          document.getElementById('stayInDates').innerHTML = stayDatesHtml(d.checkin);
           document.getElementById('stayInLine').hidden = false;
         }
         document.getElementById('staysSection').hidden = false;
