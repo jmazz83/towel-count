@@ -51,6 +51,10 @@
   .card .check { font-size: 40px; color: #2dd4bf; }
   .thankbox { margin-top: 14px; padding: 14px; border: 1px solid #2dd4bf; border-radius: 12px;
               background: rgba(13, 148, 136, 0.18); font-size: 22px; font-weight: 700; color: #5eead4; }
+  .resumebar { margin: 10px 0 0; padding: 10px 12px; border: 1px solid #2dd4bf; border-radius: 10px;
+               background: rgba(13, 148, 136, 0.15); color: #99f6e4; font-size: 15px; }
+  .resumebar button { float: right; background: transparent; border: 1px solid #2dd4bf; color: #5eead4;
+               border-radius: 8px; padding: 4px 10px; font-size: 14px; cursor: pointer; }
   .err { background: #3b1210; border: 1px solid #7f1d1d; color: #fca5a5;
          border-radius: 12px; padding: 14px; margin-top: 16px; font-size: 15px; display: none; }
   .logcard { background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a; border-radius: 12px;
@@ -105,6 +109,10 @@
   <h1>Towel Count</h1>
   <p class="sub" id="dateLine">Crestwood Retreat &bull; Loading&hellip;</p>
   <p class="thanks">Thank you so much for helping!</p>
+  <div class="resumebar" id="resumeBar" hidden>
+    Resumed your last count from today.
+    <button onclick="clearDraftAndReset()">Start over</button>
+  </div>
 
   <div id="part1">
     <h2>Step 1: On arrival &mdash; count all towels in the house</h2>
@@ -212,6 +220,7 @@
       counts.damaged = Math.max(0, Math.min(max, counts.damaged + delta));
       document.getElementById('num-damaged').textContent = counts.damaged;
       refreshButtons();
+      saveDraft();
       return;
     }
     var parts = target.split(':');
@@ -219,14 +228,78 @@
     counts[section][key] = Math.max(0, Math.min(max, counts[section][key] + delta));
     document.getElementById('num-' + section + '-' + key).textContent = counts[section][key];
     refreshButtons();
+    saveDraft();
   }
 
+  var currentPart = 1;
+
   function goTo(part) {
+    currentPart = part;
     document.getElementById('part1').hidden = part !== 1;
     document.getElementById('part2').hidden = part !== 2;
     document.getElementById('part3').hidden = part !== 3;
     document.getElementById('done').hidden = true;
+    saveDraft();
     window.scrollTo(0, 0);
+  }
+
+  // Draft: keep her in-progress count on this phone until it's sent, so an
+  // interrupted count (closed tab, dead battery, failed save) comes back
+  // instead of starting from zero. Same-day only; cleared on Done; a draft
+  // already saved never comes back (that would invite a duplicate entry).
+  var DRAFT_KEY = 'towelCountDraft';
+  var draftSaved = false;
+
+  function todayStr() {
+    return new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
+  }
+
+  function saveDraft() {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        date: todayStr(),
+        step: currentPart,
+        arrival: counts.arrival,
+        placed: counts.placed,
+        damaged: counts.damaged,
+        notes: document.getElementById('notes').value,
+        saved: draftSaved
+      }));
+    } catch (e) { /* storage unavailable — counting still works, just no resume */ }
+  }
+
+  function clearDraft() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+  }
+
+  function restoreDraft() {
+    var raw = null;
+    try { raw = localStorage.getItem(DRAFT_KEY); } catch (e) { return; }
+    if (!raw) return;
+    var d = null;
+    try { d = JSON.parse(raw); } catch (e) { return; }
+    if (!d || d.date !== todayStr() || d.saved) { clearDraft(); return; }
+    var hasAnything = d.damaged > 0 || (d.notes && d.notes.trim() !== '') ||
+      TYPES.some(function (t) { return (d.arrival && d.arrival[t.key] > 0) || (d.placed && d.placed[t.key] > 0); });
+    if (!hasAnything) return;
+    TYPES.forEach(function (t) {
+      counts.arrival[t.key] = (d.arrival && d.arrival[t.key]) || 0;
+      counts.placed[t.key] = (d.placed && d.placed[t.key]) || 0;
+      document.getElementById('num-arrival-' + t.key).textContent = counts.arrival[t.key];
+      document.getElementById('num-placed-' + t.key).textContent = counts.placed[t.key];
+    });
+    counts.damaged = d.damaged || 0;
+    document.getElementById('num-damaged').textContent = counts.damaged;
+    document.getElementById('notes').value = d.notes || '';
+    refreshButtons();
+    if (d.step === 2) goTo(2);
+    document.getElementById('resumeBar').hidden = false;
+  }
+
+  function clearDraftAndReset() {
+    clearDraft();
+    document.getElementById('resumeBar').hidden = true;
+    reset();
   }
 
   var photoCount = 0;
@@ -397,12 +470,14 @@
       .then(function (res) {
         if (!res || !res.ok) throw new Error((res && res.error) || 'save failed');
         savedEntryDate = res.entryDate || null;
-        return fetch(BRIDGE_URL + '?action=log').then(function (r) { return r.json(); });
-      })
-      .then(function (entries) {
-        savedFlag = (entries && entries.length) ? entries[0].flag : 'First entry — nothing to compare yet';
-        renderLog(entries);
+        // The entry is in the sheet now. Mark the draft saved so a reopen
+        // never offers these counts back (that would invite a duplicate),
+        // move on to Step 3 right away, and refresh Past counts quietly in
+        // the background — a slow log must never look like a failed save.
+        draftSaved = true;
+        saveDraft();
         goTo(3); // saved — now Step 3 for photos
+        loadLog();
       })
       .catch(function (e) {
         err.textContent = 'Sorry — that did not save. Please check your connection and try again. (' + (e && e.message ? e.message : 'unknown error') + ')';
@@ -427,6 +502,9 @@
     refreshPhotoStatus();
     savedEntryDate = null;
     savedFlag = 'Thank you!';
+    draftSaved = false;
+    clearDraft();
+    document.getElementById('resumeBar').hidden = true;
     var upBtn = document.getElementById('uploadBtn');
     upBtn.disabled = false;
     upBtn.textContent = 'Upload';
@@ -486,6 +564,8 @@
       .catch(function () { /* stays stay hidden; counts still work */ });
   }
 
+  document.getElementById('notes').addEventListener('input', saveDraft);
+  restoreDraft();
   refreshButtons();
   loadLog();
   loadStays();
