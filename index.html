@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Crestwood Retreat</title>
+<title>Towel Count — Crestwood Retreat</title>
 <style>
   * { box-sizing: border-box; }
   button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -15,69 +15,90 @@
   .pineband { position: fixed; top: 0; left: 0; right: 0; height: 168px; z-index: 0;
               pointer-events: none; background: url('pineapple-tile.png') repeat;
               background-size: 112px 112px; }
-  h1 { font-size: 36px; margin: 6px 0 2px; color: #f0f7f4; }
+  h1 { font-size: 30px; margin: 6px 0 2px; color: #f0f7f4; }
+  .sub { color: #8fb3a9; font-size: 15px; margin: 0 0 4px; }
+  .thanks { font-size: 17px; margin: 8px 0 16px; color: #cfe3dc; }
   h2 { font-size: 21px; margin: 18px 0 6px; color: #5eead4; }
-  .datenav { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 6px; }
-  .datenav .btn { width: 50px; height: 50px; border-radius: 50%; font-size: 30px; line-height: 1;
-                  cursor: pointer; background: #0d9488; border: 2px solid #0d9488; color: #fff; flex: none; }
-  .datenav .btn:active { opacity: 0.75; }
-  .datewrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .datenav .date { font-size: 20px; font-weight: 700; color: #f0f7f4; text-align: center; white-space: nowrap; }
-  .todaypill { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
-               border: 1px solid #2dd4bf; background: rgba(13, 148, 136, 0.18); color: #5eead4;
-               cursor: pointer; white-space: nowrap; flex: none; }
-  .todaypill:active { opacity: 0.75; }
-  .staycard { background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a; border-radius: 12px;
-              padding: 12px 16px; margin: 10px 0; }
-  .staycard .flagline { font-weight: 700; font-size: 19px; color: #fbbf24; }
-  .stayblock + .stayblock { border-top: 1px solid #23403a; margin-top: 6px; padding-top: 6px; }
-  .stayline { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; font-size: 16px; }
-  .stayleft { flex: 1; min-width: 0; }
-  .stayname { display: block; color: #f0f7f4; font-weight: 700; }
-  .partyline { display: block; font-size: 13px; color: #8fb3a9; font-weight: 400; margin-top: 1px; }
-  .staytime { color: #fb923c; font-weight: 700; text-align: right; font-size: 19px; flex: none; }
-  .staytime small { display: block; font-size: 12px; color: #fdba74; font-weight: 400; }
-  .countdown { font-size: 14px; color: #fdba74; padding: 6px 0 2px; }
-  .countdown b { color: #fb923c; }
-  .logcard { background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a; border-radius: 12px;
-             padding: 14px 16px; margin: 10px 0; text-align: left; }
-  .logcard .flagline { font-weight: 700; font-size: 19px; color: #fbbf24; }
-  .logcard .damageline { font-weight: 700; font-size: 16px; color: #fdba74; margin-top: 4px; }
-  .logcard .meta { color: #8fb3a9; font-size: 14px; margin: 0 0 4px; }
-  .logcard .notetext { color: #cfe3dc; font-size: 16px; line-height: 1.5; }
+  .hint { color: #8fb3a9; font-size: 15px; margin: 0 0 14px; }
+  .row { display: flex; align-items: center; background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a;
+         border-radius: 12px; padding: 11px 14px; margin: 9px 0; }
+  .row .label { flex: 1; font-size: 18px; }
+  .row .label small { display: block; color: #7fa398; font-size: 13px; }
+  .num { font-size: 28px; font-weight: 700; min-width: 44px; text-align: center; color: #ffffff; }
+  .btn { width: 50px; height: 50px; border-radius: 50%; font-size: 30px;
+         line-height: 1; cursor: pointer; background: transparent;
+         border: 2px solid #ea580c; color: #fb923c; }
+  .btn.plus { background: #0d9488; border-color: #0d9488; color: #fff; }
+  .btn:active { opacity: 0.75; }
+  .btn:disabled { opacity: 0.3; cursor: default; }
+  .big { display: block; width: 100%; padding: 16px; margin-top: 18px; border: none;
+         border-radius: 12px; background: #c2410c; color: #fff; font-size: 19px;
+         font-weight: 700; cursor: pointer; }
+  .big:disabled { opacity: 0.6; }
+  .ghost { display: block; width: 100%; padding: 14px; margin-top: 12px;
+           border: 1px solid #2dd4bf; border-radius: 12px; background: transparent;
+           font-size: 17px; color: #5eead4; cursor: pointer; }
+  textarea { width: 100%; min-height: 64px; margin-top: 14px; padding: 12px; font-size: 16px;
+             font-family: inherit; background: rgba(22, 38, 37, 0.45); color: #e9f2ef;
+             border: 1px solid #23403a; border-radius: 12px; resize: vertical; }
+  textarea::placeholder { color: #7fa398; }
+  .card { background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a; border-radius: 12px;
+          padding: 20px; margin-top: 20px; text-align: center; }
+  .card .flag { font-size: 21px; font-weight: 700; margin: 8px 0; }
+  .card .flag.warn { color: #fbbf24; }
+  .card .flag.ok { color: #34d399; }
+  .card .flag.first { color: #8fb3a9; }
+  .card .check { font-size: 40px; color: #2dd4bf; }
   .thankbox { margin-top: 14px; padding: 14px; border: 1px solid #2dd4bf; border-radius: 12px;
               background: rgba(13, 148, 136, 0.18); font-size: 22px; font-weight: 700; color: #5eead4; }
-  .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .photos img { width: 100%; height: 190px; object-fit: cover; border-radius: 12px; border: 1px solid #23403a; display: block; cursor: pointer; }
-  .sketchnote { color: #7fa398; font-size: 13px; text-align: center; margin-top: 26px; }
-  .logcard { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  .resumebar { margin: 10px 0 0; padding: 10px 12px; border: 1px solid #2dd4bf; border-radius: 10px;
+               background: rgba(13, 148, 136, 0.15); color: #99f6e4; font-size: 15px; }
+  .resumebar button { float: right; background: transparent; border: 1px solid #2dd4bf; color: #5eead4;
+               border-radius: 8px; padding: 4px 10px; font-size: 14px; cursor: pointer; }
+  .err { background: #3b1210; border: 1px solid #7f1d1d; color: #fca5a5;
+         border-radius: 12px; padding: 14px; margin-top: 16px; font-size: 15px; display: none; }
+  .logcard { background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a; border-radius: 12px;
+             padding: 14px 16px; margin: 10px 0; text-align: left; }
+  .logcard .date { font-size: 18px; font-weight: 700; color: #f0f7f4; }
+  .logcard .flagline { font-weight: 700; margin: 4px 0 8px; font-size: 16px; }
+  .logcard .flagline.warn { color: #fbbf24; }
+  .logcard .flagline.ok { color: #34d399; }
+  .logcard .flagline.first { color: #8fb3a9; }
+  .logcard ul { margin: 6px 0 0; padding-left: 18px; color: #cfe3dc; font-size: 15px; line-height: 1.5; }
+  .logcard .meta { color: #8fb3a9; font-size: 14px; margin: 8px 0 0; }
+  .logcard .meta b { color: #fbbf24; }
+
+  .staycard { background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a; border-radius: 12px;
+             padding: 12px 16px; margin: 10px 0; }
+  .stayline { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; font-size: 16px; }
+  .staylabel { color: #5eead4; font-size: 14px; min-width: 96px; }
+  .stayname { flex: 1; color: #f0f7f4; font-weight: 700; }
+  .staytime { color: #fb923c; font-weight: 700; text-align: right; }
+  .staytime small { display: block; font-size: 13px; color: #fdba74; font-weight: 400; }
+
+  .photorow { display: flex; gap: 10px; margin-top: 18px; }
+  .photobtn { flex: 1; padding: 22px 8px; border: none;
+              border-radius: 12px; background: #0d9488; color: #fff; font-size: 19px;
+              font-weight: 700; cursor: pointer; line-height: 1.25; }
+  .photobtn:active { opacity: 0.75; }
+  .photostatus { text-align: center; color: #8fb3a9; font-size: 15px; margin: 12px 0 0; }
+
+  .photogrid { display: flex; gap: 8px; margin-top: 14px; }
+  .photothumb { position: relative; flex: 1; }
+  .photothumb img { width: 100%; height: 82px; object-fit: cover; border-radius: 10px; display: block; border: 1px solid #23403a; }
+  .photothumb .x { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: #c2410c; color: #fff; font-size: 14px; line-height: 22px; text-align: center; cursor: pointer; }
+  .row, .card, .logcard, textarea { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
   [hidden] { display: none !important; }
-  /* ---- 7-day strip ---- */
-  .weekstrip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0 2px; }
-  .day { background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a; border-radius: 10px;
-         padding: 6px 0 7px; text-align: center; }
-  .day.sel { border-color: #5eead4; background: rgba(13, 148, 136, 0.28); }
-  .day .wd { display: block; font-size: 11px; color: #8fb3a9; }
-  .day .dn { display: block; font-size: 16px; font-weight: 700; color: #f0f7f4; }
-  .day .dot { display: block; width: 8px; height: 8px; border-radius: 50%; margin: 4px auto 0; }
-  .dot.booked { background: #5eead4; }
-  .dot.out { background: #fb923c; }
-  .dot.empty { background: transparent; border: 1px solid #5a6f68; }
-  .day .urgent { display: block; font-size: 17px; font-weight: 700; color: #fbbf24; line-height: 1; margin-top: 1px; }
-  .strip-legend { font-size: 11px; color: #8fb3a9; text-align: center; margin: 2px 0 0; }
-  .strip-legend .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 3px 0 10px; vertical-align: baseline; }
-  .strip-legend .urg { color: #fbbf24; font-weight: 700; font-size: 13px; margin: 0 3px 0 10px; }
-  /* ---- photo lightbox (kept ready for when the bridge exposes photo links) ---- */
-  .lightbox { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, 0.88);
-              display: flex; align-items: center; justify-content: center; padding: 16px; cursor: pointer; }
-  .lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
-  .lightbox .x { position: absolute; top: 14px; right: 16px; font-size: 26px; line-height: 1; color: #fff;
-                 background: rgba(22, 38, 37, 0.7); width: 40px; height: 40px; border-radius: 50%;
-                 display: flex; align-items: center; justify-content: center; }
   @media (max-height: 760px) {
     .wrap { padding-top: 8px; }
-    h1 { font-size: 28px; margin: 2px 0; }
+    h1 { font-size: 24px; margin: 2px 0; }
+    .thanks { margin: 4px 0 10px; font-size: 15px; }
     h2 { font-size: 18px; margin: 10px 0 4px; }
+    .hint { margin-bottom: 8px; }
+    .row { padding: 8px 12px; margin: 7px 0; }
+    .btn { width: 44px; height: 44px; font-size: 26px; }
+    .num { font-size: 24px; min-width: 38px; }
+    .big { padding: 13px; margin-top: 12px; }
   }
 </style>
 </head>
@@ -85,290 +106,485 @@
 <div class="scbg"></div>
 <div class="pineband"></div>
 <div class="wrap">
-  <h1>Crestwood Retreat</h1>
-
-  <div class="datenav">
-    <button type="button" class="btn" id="prevBtn" aria-label="Previous day">&#8249;</button>
-    <div class="datewrap">
-      <div class="date" id="dateLabel"></div>
-      <button type="button" class="todaypill" id="todayBtn">Today</button>
-    </div>
-    <button type="button" class="btn" id="nextBtn" aria-label="Next day">&#8250;</button>
+  <h1>Towel Count</h1>
+  <p class="sub" id="dateLine">Crestwood Retreat &bull; Loading&hellip;</p>
+  <p class="thanks">Thank you so much for helping!</p>
+  <div class="resumebar" id="resumeBar" hidden>
+    Resumed your last count from today.
+    <button onclick="clearDraftAndReset()">Start over</button>
   </div>
 
-  <div class="weekstrip" id="weekstrip"></div>
-  <div class="strip-legend"><span class="dot booked"></span>booked<span class="dot out"></span>check-out<span class="dot empty"></span>empty<span class="urg">!</span>needs attention</div>
+  <div id="part1">
+    <h2>Step 1: On arrival &mdash; count all towels in the house</h2>
+    <p class="hint">Dirty pile + Clean ones on the racks</p>
+    <div id="arrivalRows"></div>
+    <div class="row">
+      <span class="label">Damaged or stained towels <small>0 if none</small></span>
+      <button class="btn" id="minus-damaged" onclick="step('damaged', -1, 10)" aria-label="fewer damaged">&minus;</button>
+      <span class="num" id="num-damaged">0</span>
+      <button class="btn plus" onclick="step('damaged', 1, 10)" aria-label="more damaged">+</button>
+    </div>
+    <button class="big" onclick="goTo(2)">Next</button>
+  </div>
 
-  <div id="app"></div>
-  <noscript><p class="sketchnote">This page needs JavaScript to show live stays and counts.</p></noscript>
-</div>
+  <div id="part2" hidden>
+    <h2>Step 2: Clean towels placed</h2>
+    <p class="hint">How many clean towels did you leave in the house for the next guest?</p>
+    <div id="placedRows"></div>
+    <textarea id="notes" placeholder="Notes (optional)"></textarea>
+    <button class="big" id="saveBtn" onclick="save()">Next</button>
+    <button class="ghost" onclick="goTo(1)">&larr; Back</button>
+    <div class="err" id="err"></div>
+  </div>
 
-<div class="lightbox" id="lightbox" hidden>
-  <div class="x" aria-label="Close">&times;</div>
-  <img id="lightboxImg" src="" alt="Photo enlarged">
+  <div id="done" hidden>
+    <div class="card">
+      <div class="check">&#10003;</div>
+      <p style="color:#8fb3a9; margin: 4px 0 0;">Your entry has been saved.</p>
+      <div class="thankbox">Thank you, Madison!</div>
+    </div>
+    <button class="big" onclick="notifyDone()">Done</button>
+  </div>
+
+
+
+  <div id="part3" hidden>
+    <h2>Step 3: Upload photos</h2>
+    <input type="file" id="photoInputCamera" accept="image/*" capture="environment" hidden>
+    <input type="file" id="photoInputGallery" accept="image/*" multiple hidden>
+    <div class="photorow">
+      <button class="photobtn" onclick="document.getElementById('photoInputCamera').click()">Open camera</button>
+      <button class="photobtn" onclick="document.getElementById('photoInputGallery').click()">Upload from gallery</button>
+    </div>
+    <p class="photostatus" id="photoStatus">No photos added yet</p>
+    <div id="photoPreview" class="photogrid" hidden></div>
+    <button class="big" id="uploadBtn" onclick="uploadPhotos()">Upload</button>
+    <div class="err" id="photoErr"></div>
+    <button class="ghost" onclick="goTo(2)">&larr; Back</button>
+  </div>
+
+  <div id="staysSection" hidden>
+    <h2>Today&apos;s stays</h2>
+    <div class="staycard">
+      <div class="stayline" id="stayNowLine" hidden><span class="staylabel">Staying now</span><span class="stayname" id="stayNowName"></span><span class="staytime" id="stayNowDates"></span></div>
+      <div class="stayline" id="stayOutLine" hidden><span class="staylabel">Checking out</span><span class="stayname" id="stayOutName"></span><span class="staytime" id="stayOutDates"></span></div>
+      <div class="stayline" id="stayInLine" hidden><span class="staylabel">Checking in</span><span class="stayname" id="stayInName"></span><span class="staytime" id="stayInDates"></span></div>
+    </div>
+  </div>
+
+  <div id="logSection">
+    <h2>Past counts</h2>
+    <p class="hint">Newest first &mdash; from the sheet.</p>
+    <div id="log"><p class="hint">Loading&hellip;</p></div>
+  </div>
 </div>
 
 <script>
-/* ---- live data: the towel-tracker bridge (same one the cleaner app uses) ---- */
-var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbyAyBWIo1mRFc4ukKEkEwVXfwC9dbJuUEX_QU2zdTtXYDNXfsHNnXFqZBvxUbsm_T5Y/exec';
+  // The bridge: the Apps Script web app in the Towel Tracker sheet.
+  // POST saves an entry; GET ?action=log returns the last 10 entries.
+  var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbyAyBWIo1mRFc4ukKEkEwVXfwC9dbJuUEX_QU2zdTtXYDNXfsHNnXFqZBvxUbsm_T5Y/exec';
 
-/* ---- fallback bookings: verified real bookings as of Nov 30, 2026 ----
-   Used for every day except today (today comes from the bridge's live stays).
-   Guest/pet counts are shown ONLY where verified: Angela (2 adults) and Guy
-   (2 adults · 1 pet). Connie, Jonmarie and Gary show no count. Do not invent
-   counts for them. Check-out 10:00 AM, check-in 3:00 PM for all. */
-var BOOKINGS = [
-  { name: 'Angela Paton',     in: '2026-11-29', out: '2026-12-05', party: '2 adults' },
-  { name: 'Connie Fore',      in: '2026-12-10', out: '2026-12-13', party: null },
-  { name: 'Jonmarie Compton', in: '2026-12-21', out: '2026-12-28', party: null },
-  { name: 'Guy Meador',       in: '2026-12-25', out: '2026-12-28', party: '2 adults · 1 pet' },
-  { name: 'Gary Laflamme',    in: '2026-12-31', out: '2027-01-01', party: null }
-];
+  var TYPES = [
+    { key: 'bath',    label: 'Bath towels' },
+    { key: 'hand',    label: 'Hand towels' },
+    { key: 'wash',    label: 'Washcloths' },
+    { key: 'makeup',  label: 'Makeup washcloths', sub: 'black' },
+    { key: 'bathmat', label: 'Bath mat towels' }
+  ];
+  var counts = { arrival: {}, placed: {}, damaged: 0 };
+  TYPES.forEach(function (t) { counts.arrival[t.key] = 0; counts.placed[t.key] = 0; });
 
-/* ---- dates: local days on the viewer's phone (America/New_York for John).
-   Log-entry timestamps are ISO UTC; they are matched to days in
-   America/New_York so a 10:57 PM entry counts for that evening, not the
-   next UTC day. ---- */
-var WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-var MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-function parseDay(s) {
-  if (!s) return null;
-  s = String(s);
-  if (s.indexOf('-') === -1 && s.length === 8) s = s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8);
-  var p = s.split('-');
-  return new Date(+p[0], +p[1] - 1, +p[2]);
-}
-function dayISO(dt) {
-  return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
-}
-function todayISO() { return dayISO(new Date()); }
-function addDays(dt, n) { var c = new Date(dt); c.setDate(c.getDate() + n); return c; }
-function fmtLong(dt) { return WD[dt.getDay()] + ', ' + MO[dt.getMonth()] + ' ' + dt.getDate() + ', ' + dt.getFullYear(); }
-function fmtShort(dt) { return MO[dt.getMonth()] + ' ' + dt.getDate(); }
-function fmtRange(a, b) { return fmtShort(a) + ' – ' + fmtShort(b); }
-function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
-function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function rowHtml(section, t) {
+    return '<div class="row">' +
+      '<span class="label">' + t.label + (t.sub ? ' <small>(' + t.sub + ')</small>' : '') + '</span>' +
+      '<button class="btn" id="minus-' + section + '-' + t.key + '" onclick="step(\'' + section + ':' + t.key + '\', -1, 25)" aria-label="fewer">&minus;</button>' +
+      '<span class="num" id="num-' + section + '-' + t.key + '">0</span>' +
+      '<button class="btn plus" onclick="step(\'' + section + ':' + t.key + '\', 1, 25)" aria-label="more">+</button>' +
+      '</div>';
+  }
+  document.getElementById('arrivalRows').innerHTML =
+    TYPES.map(function (t) { return rowHtml('arrival', t); }).join('');
+  document.getElementById('placedRows').innerHTML =
+    TYPES.map(function (t) { return rowHtml('placed', t); }).join('');
 
-/* Entry timestamp -> its day and clock time in America/New_York. */
-function entryDay(iso) {
-  var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(iso));
-  var y, m, d;
-  parts.forEach(function (p) { if (p.type === 'year') y = p.value; if (p.type === 'month') m = p.value; if (p.type === 'day') d = p.value; });
-  return y + '-' + m + '-' + d;
-}
-function entryTime(iso) {
-  return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
-}
+  function refreshButtons() {
+    TYPES.forEach(function (t) {
+      document.getElementById('minus-arrival-' + t.key).disabled = counts.arrival[t.key] === 0;
+      document.getElementById('minus-placed-' + t.key).disabled = counts.placed[t.key] === 0;
+    });
+    document.getElementById('minus-damaged').disabled = counts.damaged === 0;
+  }
 
-/* ---- live state (filled in by the bridge; page renders from the fallback first) ---- */
-var liveStays = null, liveStaysOK = false;
-var logEntries = [], logOK = false, liveFailed = false;
-var currentDay = null;
-
-function fetchJSON(url) {
-  return fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-}
-function loadLive() {
-  fetchJSON(BRIDGE_URL + '?action=stays').then(function (j) {
-    liveStays = j; liveStaysOK = true; render(currentDay);
-  }).catch(function () { liveFailed = true; render(currentDay); });
-  fetchJSON(BRIDGE_URL + '?action=log').then(function (j) {
-    logEntries = Array.isArray(j) ? j : []; logOK = true; render(currentDay);
-  }).catch(function () { liveFailed = true; render(currentDay); });
-}
-
-/* ---- stays rows for one day ----
-   Row kinds: 'out' (checks out today), 'in' (checks in today), 'stay' (mid-stay).
-   A day is a turnover day when it has an 'out' or an 'in' row. */
-function staysForDay(s) {
-  var rows = [];
-  BOOKINGS.forEach(function (b) {
-    if (s === b.out) {
-      rows.push({ name: b.name, range: fmtRange(parseDay(b.in), parseDay(b.out)),
-        check: 'Check out ' + fmtShort(parseDay(b.out)) + ' · 10:00 AM', party: b.party, kind: 'out' });
-    } else if (s === b.in) {
-      rows.push({ name: b.name, range: fmtRange(parseDay(b.in), parseDay(b.out)),
-        check: 'Check in ' + fmtShort(parseDay(b.in)) + ' · 3:00 PM', party: b.party, kind: 'in' });
-    } else if (b.in < s && s < b.out) {
-      var n = daysBetween(parseDay(s), parseDay(b.out));
-      rows.push({ name: b.name, range: fmtRange(parseDay(b.in), parseDay(b.out)),
-        cd: [plural(n, 'more day', 'more days'), 'checks out ' + fmtShort(parseDay(b.out)) + ' at 10:00 AM'],
-        party: b.party, kind: 'stay' });
+  function step(target, delta, max) {
+    if (target === 'damaged') {
+      counts.damaged = Math.max(0, Math.min(max, counts.damaged + delta));
+      document.getElementById('num-damaged').textContent = counts.damaged;
+      refreshButtons();
+      saveDraft();
+      return;
     }
+    var parts = target.split(':');
+    var section = parts[0], key = parts[1];
+    counts[section][key] = Math.max(0, Math.min(max, counts[section][key] + delta));
+    document.getElementById('num-' + section + '-' + key).textContent = counts[section][key];
+    refreshButtons();
+    saveDraft();
+  }
+
+  var currentPart = 1;
+
+  function goTo(part) {
+    currentPart = part;
+    document.getElementById('part1').hidden = part !== 1;
+    document.getElementById('part2').hidden = part !== 2;
+    document.getElementById('part3').hidden = part !== 3;
+    document.getElementById('done').hidden = true;
+    saveDraft();
+    window.scrollTo(0, 0);
+  }
+
+  // Draft: keep her in-progress count on this phone until it's sent, so an
+  // interrupted count (closed tab, dead battery, failed save) comes back
+  // instead of starting from zero. Same-day only; cleared on Done; a draft
+  // already saved never comes back (that would invite a duplicate entry).
+  var DRAFT_KEY = 'towelCountDraft';
+  var draftSaved = false;
+
+  function todayStr() {
+    return new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
+  }
+
+  function saveDraft() {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        date: todayStr(),
+        step: currentPart,
+        arrival: counts.arrival,
+        placed: counts.placed,
+        damaged: counts.damaged,
+        notes: document.getElementById('notes').value,
+        saved: draftSaved
+      }));
+    } catch (e) { /* storage unavailable — counting still works, just no resume */ }
+  }
+
+  function clearDraft() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+  }
+
+  function restoreDraft() {
+    var raw = null;
+    try { raw = localStorage.getItem(DRAFT_KEY); } catch (e) { return; }
+    if (!raw) return;
+    var d = null;
+    try { d = JSON.parse(raw); } catch (e) { return; }
+    if (!d || d.date !== todayStr() || d.saved) { clearDraft(); return; }
+    var hasAnything = d.damaged > 0 || (d.notes && d.notes.trim() !== '') ||
+      TYPES.some(function (t) { return (d.arrival && d.arrival[t.key] > 0) || (d.placed && d.placed[t.key] > 0); });
+    if (!hasAnything) return;
+    TYPES.forEach(function (t) {
+      counts.arrival[t.key] = (d.arrival && d.arrival[t.key]) || 0;
+      counts.placed[t.key] = (d.placed && d.placed[t.key]) || 0;
+      document.getElementById('num-arrival-' + t.key).textContent = counts.arrival[t.key];
+      document.getElementById('num-placed-' + t.key).textContent = counts.placed[t.key];
+    });
+    counts.damaged = d.damaged || 0;
+    document.getElementById('num-damaged').textContent = counts.damaged;
+    document.getElementById('notes').value = d.notes || '';
+    refreshButtons();
+    if (d.step === 2) goTo(2);
+    document.getElementById('resumeBar').hidden = false;
+  }
+
+  function clearDraftAndReset() {
+    clearDraft();
+    document.getElementById('resumeBar').hidden = true;
+    reset();
+  }
+
+  var photoCount = 0;
+  var pickedPhotos = []; // File objects, in the order picked
+  var preview = document.getElementById('photoPreview');
+  function refreshPhotoStatus() {
+    preview.hidden = photoCount === 0;
+    document.getElementById('photoStatus').textContent =
+      photoCount === 0 ? 'No photos added yet' :
+      photoCount === 1 ? '1 photo added' : photoCount + ' photos added';
+  }
+  ['photoInputCamera', 'photoInputGallery'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', function (ev) {
+      Array.prototype.forEach.call(ev.target.files, function (f) {
+        photoCount++;
+        pickedPhotos.push(f);
+        var d = document.createElement('div');
+        d.className = 'photothumb';
+        d.innerHTML = '<img src="' + URL.createObjectURL(f) + '" alt="photo"><span class="x">&times;</span>';
+        d.querySelector('.x').onclick = function () {
+          var i = pickedPhotos.indexOf(f);
+          if (i !== -1) pickedPhotos.splice(i, 1);
+          d.remove();
+          photoCount--;
+          refreshPhotoStatus();
+        };
+        preview.appendChild(d);
+      });
+      refreshPhotoStatus();
+      ev.target.value = ''; // let her pick the same file again if she wants
+    });
   });
-  return rows;
-}
-function partyFor(name) {
-  for (var i = 0; i < BOOKINGS.length; i++) if (BOOKINGS[i].name === name) return BOOKINGS[i].party;
-  return null;
-}
-function liveRows(st) {
-  var rows = [];
-  if (st.checkout) rows.push({ name: st.checkout.name,
-    range: fmtRange(parseDay(st.checkout.startDate), parseDay(st.checkout.endDate)),
-    check: 'Check out ' + fmtShort(parseDay(st.checkout.endDate)) + ' · 10:00 AM',
-    party: partyFor(st.checkout.name), kind: 'out' });
-  if (st.checkin) rows.push({ name: st.checkin.name,
-    range: fmtRange(parseDay(st.checkin.startDate), parseDay(st.checkin.endDate)),
-    check: 'Check in ' + fmtShort(parseDay(st.checkin.startDate)) + ' · 3:00 PM',
-    party: partyFor(st.checkin.name), kind: 'in' });
-  if (st.current) {
-    /* midnight-to-midnight: using `new Date()` here would undercount late
-       in the day (e.g. 11 PM on Nov 30 is only ~4.0 days before Dec 5). */
-    var n = daysBetween(parseDay(todayISO()), parseDay(st.current.endDate));
-    rows.push({ name: st.current.name,
-      range: fmtRange(parseDay(st.current.startDate), parseDay(st.current.endDate)),
-      cd: [plural(n, 'more day', 'more days'), 'checks out ' + fmtShort(parseDay(st.current.endDate)) + ' at 10:00 AM'],
-      party: partyFor(st.current.name), kind: 'stay' });
+
+  // Shrink a photo on the phone before upload (max 1280 px, JPEG 0.82):
+  // keeps uploads fast and Drive tidy. Returns base64 without the data: prefix.
+  function shrinkPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * scale);
+        cv.height = Math.round(img.height * scale);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(img.src);
+        resolve(cv.toDataURL('image/jpeg', 0.82).split(',')[1]);
+      };
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
   }
-  return rows;
-}
-function rowsForDay(s) {
-  if (s === todayISO() && liveStaysOK && liveStays) return liveRows(liveStays);
-  return staysForDay(s);
-}
-function nextGuestAfter(s) {
-  for (var i = 0; i < BOOKINGS.length; i++) {
-    if (BOOKINGS[i].in > s) {
-      var n = daysBetween(parseDay(s), parseDay(BOOKINGS[i].in));
-      return { name: BOOKINGS[i].name, range: fmtRange(parseDay(BOOKINGS[i].in), parseDay(BOOKINGS[i].out)),
-        cd: [plural(n, 'more day', 'more days'), 'checks in ' + fmtShort(parseDay(BOOKINGS[i].in)) + ' at 3:00 PM'],
-        party: BOOKINGS[i].party, kind: 'next' };
+
+  function showDone() {
+    document.getElementById('part1').hidden = true;
+    document.getElementById('part2').hidden = true;
+    document.getElementById('part3').hidden = true;
+    document.getElementById('done').hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  var savedEntryDate = null; // ISO timestamp of the entry just saved, for linking photos
+  var savedFlag = 'Thank you!';
+
+  function uploadPhotos() {
+    var btn = document.getElementById('uploadBtn');
+    var err = document.getElementById('photoErr');
+    err.style.display = 'none';
+    if (pickedPhotos.length === 0) { showDone(); return; } // no photos: just finish
+    btn.disabled = true;
+    btn.textContent = 'Uploading\u2026';
+    var jobs = pickedPhotos.map(function (f, i) {
+      return shrinkPhoto(f).then(function (b64) {
+        return { name: 'photo-' + (i + 1) + '.jpg', type: 'image/jpeg', data: b64 };
+      });
+    });
+    Promise.all(jobs)
+      .then(function (photos) {
+        return fetch(BRIDGE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ photos: photos, entryDate: savedEntryDate })
+        }).then(function (r) { return r.json(); });
+      })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || 'upload failed');
+        showDone();
+      })
+      .catch(function (e) {
+        err.textContent = 'Sorry \u2014 those photos did not upload. Please check your connection and try again. Your photos are still here. (' + (e && e.message ? e.message : 'unknown error') + ')';
+        err.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Upload';
+      });
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function flagClass(flag) {
+    if (flag && flag.indexOf('⚠️') === 0) return 'warn';
+    if (flag === '✓ OK') return 'ok';
+    return 'first';
+  }
+
+  function logCardHtml(e) {
+    var d = new Date(e.date);
+    var dateStr = isNaN(d.getTime()) ? esc(e.date) :
+      d.toLocaleString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric',
+        hour: 'numeric', minute: '2-digit' });
+    var cls = flagClass(e.flag);
+    var html = '<div class="logcard">' +
+      '<div class="date">' + dateStr + '</div>' +
+      '<div class="flagline ' + cls + '">' + esc(e.flag) + '</div>' +
+      '<ul>';
+    TYPES.forEach(function (t) {
+      html += '<li>' + t.label + ' &mdash; ' + e.arrival[t.key] + ' in house, ' +
+        e.placed[t.key] + ' placed</li>';
+    });
+    html += '</ul>';
+    if (e.damaged > 0) {
+      html += '<p class="meta">Damaged or stained: <b>' + e.damaged + '</b></p>';
     }
+    if (e.notes) {
+      html += '<p class="meta">Notes: ' + esc(e.notes) + '</p>';
+    }
+    return html + '</div>';
   }
-  return null;
-}
 
-/* ---- the log entry for one day (log is newest-first, so first match wins) ---- */
-function entryForDay(s) {
-  for (var i = 0; i < logEntries.length; i++) {
-    if (logEntries[i] && logEntries[i].date && entryDay(logEntries[i].date) === s) return logEntries[i];
+  function renderLog(entries) {
+    var box = document.getElementById('log');
+    if (!entries || entries.length === 0) {
+      box.innerHTML = '<p class="hint">No counts yet &mdash; the first entry will appear here.</p>';
+      return;
+    }
+    box.innerHTML = entries.map(logCardHtml).join('');
   }
-  return null;
-}
 
-/* ---- 7-day strip marker ----
-   Urgent (amber '!') only where the log actually shows a flag for that day,
-   or a turnover day (today or past) with no log entry yet. Future days never
-   get '!'. Otherwise: check-out day = orange dot, booked night = teal dot,
-   else empty. */
-function marker(s) {
-  var entry = entryForDay(s);
-  /* Future days never get '!': a log entry can only exist for a day that has
-     already happened, so the flag clause is time-guarded too. */
-  if (entry && entry.flag && entry.flag.indexOf('⚠️') === 0 && s <= todayISO()) return 'urgent';
-  var rows = rowsForDay(s);
-  var isTurnover = rows.some(function (r) { return r.kind === 'out' || r.kind === 'in'; });
-  if (isTurnover && s <= todayISO() && !entry) return 'urgent';
-  if (rows.some(function (r) { return r.kind === 'out'; })) return 'out';
-  if (rows.length > 0) return 'booked';
-  return 'empty';
-}
-
-function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
-
-function stayHTML(st) {
-  var party = st.party ? '<span class="partyline">' + esc(st.party) + '</span>' : '';
-  var small = st.check ? '<small>' + esc(st.check) + '</small>' : '';
-  var cd = st.cd ? '<div class="countdown"><b>' + esc(st.cd[0]) + '</b> &middot; ' + esc(st.cd[1]) + '</div>' : '';
-  return '<div class="stayblock"><div class="stayline"><div class="stayleft">' +
-    '<span class="stayname">' + esc(st.name) + '</span>' + party + '</div>' +
-    '<span class="staytime">' + esc(st.range) + small + '</span></div>' + cd + '</div>';
-}
-
-function turnoverHTML(isTurnover, entry) {
-  if (!isTurnover) return '<div class="logcard"><div class="notetext" style="color:#8fb3a9;">No turnover today</div></div>';
-  if (entry) return '<div class="thankbox">&#10003; Madison completed turnover &mdash; ' + esc(entryTime(entry.date)) + '</div>';
-  return '<div class="logcard"><div class="notetext" style="color:#8fb3a9;">Madison has not yet completed the turnover</div></div>';
-}
-
-function render(s) {
-  if (!s || !parseDay(s) || isNaN(parseDay(s).getTime())) s = todayISO();
-  currentDay = s;
-  var start = parseDay(s);
-  var rows = rowsForDay(s);
-  var entry = entryForDay(s);
-  var hasOut = rows.some(function (r) { return r.kind === 'out'; });
-  var hasIn = rows.some(function (r) { return r.kind === 'in'; });
-  var hasStay = rows.some(function (r) { return r.kind === 'stay'; });
-  var isTurnover = hasOut || hasIn;
-
-  /* date + 7-day strip */
-  document.getElementById('dateLabel').textContent = fmtLong(start);
-  var strip = '';
-  for (var n = 0; n < 7; n++) {
-    var dt = addDays(start, n);
-    var mk = marker(dayISO(dt));
-    var mark = (mk === 'urgent') ? '<span class="urgent">!</span>' : '<span class="dot ' + mk + '"></span>';
-    strip += '<div class="day' + (n === 0 ? ' sel' : '') + '"><span class="wd">' + WD[dt.getDay()] + '</span>' +
-      '<span class="dn">' + dt.getDate() + '</span>' + mark + '</div>';
+  function loadLog() {
+    return fetch(BRIDGE_URL + '?action=log')
+      .then(function (r) { return r.json(); })
+      .then(renderLog)
+      .catch(function () {
+        document.getElementById('log').innerHTML =
+          '<p class="hint">Past counts could not be loaded &mdash; new entries still save fine.</p>';
+      });
   }
-  document.getElementById('weekstrip').innerHTML = strip;
 
-  /* body */
-  var out = '<h2>Today&rsquo;s stays</h2>';
-  if (rows.length === 0) {
-    out += '<div class="staycard"><div class="flagline">&#9888;&#65039; No guests booked for today</div></div>';
-  } else {
-    out += '<div class="staycard">';
-    for (var i = 0; i < rows.length; i++) out += stayHTML(rows[i]);
-    out += '</div>';
+  function save() {
+    var btn = document.getElementById('saveBtn');
+    var err = document.getElementById('err');
+    err.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    var data = {
+      arrival: counts.arrival,
+      placed: counts.placed,
+      damaged: counts.damaged,
+      notes: document.getElementById('notes').value
+    };
+    // text/plain keeps this a simple request (no CORS preflight).
+    fetch(BRIDGE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(data)
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || 'save failed');
+        savedEntryDate = res.entryDate || null;
+        // The entry is in the sheet now. Mark the draft saved so a reopen
+        // never offers these counts back (that would invite a duplicate),
+        // move on to Step 3 right away, and refresh Past counts quietly in
+        // the background — a slow log must never look like a failed save.
+        draftSaved = true;
+        saveDraft();
+        goTo(3); // saved — now Step 3 for photos
+        loadLog();
+      })
+      .catch(function (e) {
+        err.textContent = 'Sorry — that did not save. Please check your connection and try again. (' + (e && e.message ? e.message : 'unknown error') + ')';
+        err.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Next';
+      });
   }
-  /* next guest: empty days, and check-out-only days (someone left, nobody arrived) */
-  if (rows.length === 0 || (hasOut && !hasIn && !hasStay)) {
-    var ng = nextGuestAfter(s);
-    if (ng) out += '<div class="staycard">' + stayHTML(ng) + '</div>';
-  }
-  /* flag + damaged: only from the log entry for this day, only if real */
-  if (entry && entry.flag && entry.flag.indexOf('⚠️') === 0) {
-    out += '<div class="logcard"><div class="flagline">' + esc(entry.flag) + '</div>' +
-      (entry.damaged > 0 ? '<div class="damageline">' + entry.damaged + ' damaged / stained</div>' : '') + '</div>';
-  } else if (entry && entry.damaged > 0) {
-    out += '<div class="logcard"><div class="damageline">' + entry.damaged + ' damaged / stained</div></div>';
-  }
-  /* Madison's note: only if she left one */
-  if (entry && entry.notes) {
-    out += '<div class="logcard"><div class="meta">Madison&rsquo;s note</div><div class="notetext">' + esc(entry.notes) + '</div></div>';
-  }
-  out += turnoverHTML(isTurnover, entry);
-  /* photos: no endpoint exposes them yet — plain note until the bridge update.
-     Photos only exist for a turnover count, so the section shows on turnover
-     days where Madison saved an entry. */
-  if (entry && isTurnover) {
-    out += '<h2>Photos</h2><div class="logcard"><div class="notetext" style="color:#8fb3a9;">Photos will appear here once the bridge update lands.</div></div>';
-  }
-  var foot = 'Stays for days other than today are from bookings as of Nov 30 &mdash; live sync coming with the bridge update.';
-  if (liveFailed) foot = 'Live data couldn&rsquo;t be reached &mdash; showing bookings as of Nov 30. ' + foot;
-  out += '<p class="sketchnote">' + foot + '</p>';
-  document.getElementById('app').innerHTML = out;
-  try { history.replaceState(null, '', '?date=' + s); } catch (e) {}
-}
 
-function goDay(s) { render(s); }
-function openLB(src) {
-  document.getElementById('lightboxImg').src = src;
-  document.getElementById('lightbox').hidden = false;
-}
-function closeLB() { document.getElementById('lightbox').hidden = true; }
-document.getElementById('lightbox').addEventListener('click', closeLB);
-document.getElementById('todayBtn').addEventListener('click', function () { goDay(todayISO()); });
-document.getElementById('prevBtn').addEventListener('click', function () {
-  goDay(dayISO(addDays(parseDay(currentDay), -1)));
-});
-document.getElementById('nextBtn').addEventListener('click', function () {
-  goDay(dayISO(addDays(parseDay(currentDay), 1)));
-});
+  // Done tap: tell the bridge the turnover is finished, then reset.
+  // Fire-and-forget — the entry is already saved, so a failed ping must
+  // never block the screen. Only fires when an entry was saved this visit
+  // (savedEntryDate set); "Start over" calls reset() directly, never this.
+  function notifyDone() {
+    if (savedEntryDate) {
+      var entryDate = savedEntryDate;
+      fetch(BRIDGE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ completed: true, entryDate: entryDate })
+      }).catch(function () {});
+    }
+    reset();
+  }
 
-/* ---- boot: ?date=YYYY-MM-DD (deep link / testing), else today ---- */
-var params = new URLSearchParams(location.search);
-/* debug override for local testing only: ?bridge=http://127.0.0.1:PORT/bridge */
-var bridgeParam = params.get('bridge');
-if (bridgeParam) BRIDGE_URL = bridgeParam;
-var startDay = params.get('date');
-if (!startDay || !/^\d{4}-\d{2}-\d{2}$/.test(startDay) || isNaN(parseDay(startDay).getTime())) startDay = todayISO();
-render(startDay);
-loadLive();
+  function reset() {
+    TYPES.forEach(function (t) {
+      counts.arrival[t.key] = 0; counts.placed[t.key] = 0;
+      document.getElementById('num-arrival-' + t.key).textContent = '0';
+      document.getElementById('num-placed-' + t.key).textContent = '0';
+    });
+    counts.damaged = 0;
+    document.getElementById('num-damaged').textContent = '0';
+    document.getElementById('notes').value = '';
+    pickedPhotos = [];
+    photoCount = 0;
+    preview.innerHTML = '';
+    refreshPhotoStatus();
+    savedEntryDate = null;
+    savedFlag = 'Thank you!';
+    draftSaved = false;
+    clearDraft();
+    document.getElementById('resumeBar').hidden = true;
+    var upBtn = document.getElementById('uploadBtn');
+    upBtn.disabled = false;
+    upBtn.textContent = 'Upload';
+    document.getElementById('photoErr').style.display = 'none';
+    var btn = document.getElementById('saveBtn');
+    btn.disabled = false;
+    btn.textContent = 'Next';
+    refreshButtons();
+    goTo(1);
+  }
+
+  // Today's date in the header (updates itself every day).
+  document.getElementById('dateLine').textContent = 'Crestwood Retreat \u2022 ' +
+    new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+  // A stay's dates on the right: "Nov 29 \u2013 Dec 5" with the standard
+  // time underneath ("10:00 AM" / "3:00 PM"). Older bridge replies without
+  // dates fall back to the time alone.
+  function stayDatesHtml(stay) {
+    if (!stay.startDate || !stay.endDate) return stay.time || '';
+    return fmtYmd(stay.startDate) + ' \u2013 ' + fmtYmd(stay.endDate) +
+      '<small>' + stay.time + '</small>';
+  }
+
+  // "20261129" -> "Nov 29" for the stay dates.
+  function fmtYmd(ymd) {
+    var d = new Date(Number(ymd.slice(0, 4)), Number(ymd.slice(4, 6)) - 1, Number(ymd.slice(6, 8)));
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  // Today's stays from the bridge (Airbnb calendar). The section stays hidden
+  // when the house is empty, there is no calendar link yet, or the fetch fails.
+  // Mid-stay it shows who is in the house with their dates; on a turnover day
+  // it shows both the checkout and the check-in.
+  function loadStays() {
+    fetch(BRIDGE_URL + '?action=stays')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || Array.isArray(d) || (!d.checkout && !d.checkin && !d.current)) return;
+        if (d.current) {
+          document.getElementById('stayNowName').textContent = d.current.name;
+          document.getElementById('stayNowDates').textContent = fmtYmd(d.current.startDate) + ' \u2013 ' + fmtYmd(d.current.endDate);
+          document.getElementById('stayNowLine').hidden = false;
+        }
+        if (d.checkout) {
+          document.getElementById('stayOutName').textContent = d.checkout.name;
+          document.getElementById('stayOutDates').innerHTML = stayDatesHtml(d.checkout);
+          document.getElementById('stayOutLine').hidden = false;
+        }
+        if (d.checkin) {
+          document.getElementById('stayInName').textContent = d.checkin.name;
+          document.getElementById('stayInDates').innerHTML = stayDatesHtml(d.checkin);
+          document.getElementById('stayInLine').hidden = false;
+        }
+        document.getElementById('staysSection').hidden = false;
+      })
+      .catch(function () { /* stays stay hidden; counts still work */ });
+  }
+
+  document.getElementById('notes').addEventListener('input', saveDraft);
+  restoreDraft();
+  refreshButtons();
+  loadLog();
+  loadStays();
 </script>
 </body>
 </html>
-
