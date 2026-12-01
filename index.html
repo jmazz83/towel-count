@@ -143,7 +143,7 @@
       <p style="color:#8fb3a9; margin: 4px 0 0;">Your entry has been saved.</p>
       <div class="thankbox">Thank you, Madison!</div>
     </div>
-    <button class="big" onclick="reset()">Done</button>
+    <button class="big" onclick="notifyDone()">Done</button>
   </div>
 
 
@@ -485,6 +485,22 @@
         btn.disabled = false;
         btn.textContent = 'Next';
       });
+  }
+
+  // Done tap: tell the bridge the turnover is finished, then reset.
+  // Fire-and-forget — the entry is already saved, so a failed ping must
+  // never block the screen. Only fires when an entry was saved this visit
+  // (savedEntryDate set); "Start over" calls reset() directly, never this.
+  function notifyDone() {
+    if (savedEntryDate) {
+      var entryDate = savedEntryDate;
+      fetch(BRIDGE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ completed: true, entryDate: entryDate })
+      }).catch(function () {});
+    }
+    reset();
   }
 
   function reset() {
