@@ -8,63 +8,68 @@
   * { box-sizing: border-box; }
   button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-         background: #0b1615; color: #e9f2ef; touch-action: manipulation; }
-  .wrap { max-width: 560px; margin: 0 auto; padding: 14px 16px 40px; position: relative; z-index: 1; }
+         background: #0b1615; color: #e9f2ef; touch-action: manipulation; overflow-x: hidden; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 16px 16px 28px; position: relative; z-index: 1;
+          min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+          justify-content: space-evenly; }
   .scbg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
           background: url('bg-sc.png') no-repeat center center / min(100vw, 620px) auto; }
   .pineband { position: fixed; top: 0; left: 0; right: 0; height: 168px; z-index: 0;
               pointer-events: none; background: url('pineapple-tile.png') repeat;
               background-size: 112px 112px; }
-  h1 { font-size: 36px; margin: 6px 0 2px; color: #f0f7f4; }
-  h2 { font-size: 21px; margin: 18px 0 6px; color: #5eead4; }
-  .datenav { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 6px; }
-  .datenav .btn { width: 50px; height: 50px; border-radius: 50%; font-size: 30px; line-height: 1;
-                  cursor: pointer; background: #0d9488; border: 2px solid #0d9488; color: #fff; flex: none; }
-  .datenav .btn:active { opacity: 0.75; }
-  .datewrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .datenav .date { font-size: 20px; font-weight: 700; color: #f0f7f4; text-align: center; white-space: nowrap; }
-  .todaypill { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+  h1 { font-size: 40px; margin: 4px 0 2px; color: #f0f7f4; }
+  h2 { font-size: 24px; margin: 20px 0 8px; color: #5eead4; }
+  .datenav { display: flex; align-items: center; justify-content: center; margin: 14px 0 8px; }
+  .datewrap { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .datenav .date { font-size: 27px; font-weight: 700; color: #f0f7f4; text-align: center; white-space: nowrap; }
+  .todaypill { font-size: 14px; font-weight: 700; padding: 7px 14px; border-radius: 999px;
                border: 1px solid #2dd4bf; background: rgba(13, 148, 136, 0.18); color: #5eead4;
                cursor: pointer; white-space: nowrap; flex: none; }
   .todaypill:active { opacity: 0.75; }
   .staycard { background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a; border-radius: 12px;
-              padding: 12px 16px; margin: 10px 0; }
-  .staycard .flagline { font-weight: 700; font-size: 19px; color: #fbbf24; }
+              padding: 18px 20px; margin: 10px 0; }
+  .staycard .flagline { font-weight: 700; font-size: 22px; color: #fbbf24; }
   .stayblock + .stayblock { border-top: 1px solid #23403a; margin-top: 6px; padding-top: 6px; }
-  .stayline { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; font-size: 16px; }
+  .stayline { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; font-size: 18px; }
   .stayleft { flex: 1; min-width: 0; }
   .stayname { display: block; color: #f0f7f4; font-weight: 700; }
   .partyline { display: block; font-size: 13px; color: #8fb3a9; font-weight: 400; margin-top: 1px; }
-  .staytime { color: #fb923c; font-weight: 700; text-align: right; font-size: 19px; flex: none; }
+  .staytime { color: #fb923c; font-weight: 700; text-align: right; font-size: 22px; flex: none; }
   .staytime small { display: block; font-size: 12px; color: #fdba74; font-weight: 400; }
-  .countdown { font-size: 14px; color: #fdba74; padding: 6px 0 2px; }
+  .countdown { font-size: 16px; color: #fdba74; padding: 8px 0 2px; }
   .countdown b { color: #fb923c; }
   .logcard { background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a; border-radius: 12px;
-             padding: 14px 16px; margin: 10px 0; text-align: left; }
-  .logcard .flagline { font-weight: 700; font-size: 19px; color: #fbbf24; }
-  .logcard .damageline { font-weight: 700; font-size: 16px; color: #fdba74; margin-top: 4px; }
+             padding: 18px 20px; margin: 10px 0; text-align: left; }
+  .logcard .flagline { font-weight: 700; font-size: 22px; color: #fbbf24; }
+  .logcard .damageline { font-weight: 700; font-size: 18px; color: #fdba74; margin-top: 4px; }
   .logcard .meta { color: #8fb3a9; font-size: 14px; margin: 0 0 4px; }
-  .logcard .notetext { color: #cfe3dc; font-size: 16px; line-height: 1.5; }
-  .thankbox { margin-top: 14px; padding: 14px; border: 1px solid #2dd4bf; border-radius: 12px;
-              background: rgba(13, 148, 136, 0.18); font-size: 22px; font-weight: 700; color: #5eead4; }
+  .logcard .notetext { color: #cfe3dc; font-size: 18px; line-height: 1.5; }
+  .thankbox { margin-top: 14px; padding: 18px; border: 1px solid #2dd4bf; border-radius: 12px;
+              background: rgba(13, 148, 136, 0.18); font-size: 25px; font-weight: 700; color: #5eead4; }
   .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .photos img { width: 100%; height: 190px; object-fit: cover; border-radius: 12px; border: 1px solid #23403a; display: block; cursor: pointer; }
-  .sketchnote { color: #7fa398; font-size: 13px; text-align: center; margin-top: 26px; }
+  .photos img { width: 100%; height: 220px; object-fit: cover; border-radius: 12px; border: 1px solid #23403a; display: block; cursor: pointer; }
+  .sketchnote { color: #7fa398; font-size: 14px; text-align: center; margin-top: 30px; }
   .logcard { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
   [hidden] { display: none !important; }
-  /* ---- 7-day strip ---- */
-  .weekstrip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0 2px; }
-  .day { background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a; border-radius: 10px;
-         padding: 6px 0 7px; text-align: center; }
+  #app { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
+  /* ---- swipeable day strip: drag left/right, a day snaps to the centre ---- */
+  .weekstrip { display: flex; gap: 8px; margin: 12px 0 4px; padding: 4px 2px;
+               overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+               -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+               scrollbar-width: none; }
+  .weekstrip::-webkit-scrollbar { display: none; }
+  .day { flex: 0 0 68px; scroll-snap-align: center; background: rgba(22, 38, 37, 0.45);
+         border: 1px solid #23403a; border-radius: 12px; padding: 12px 0 13px; text-align: center;
+         cursor: pointer; }
   .day.sel { border-color: #5eead4; background: rgba(13, 148, 136, 0.28); }
-  .day .wd { display: block; font-size: 11px; color: #8fb3a9; }
-  .day .dn { display: block; font-size: 16px; font-weight: 700; color: #f0f7f4; }
-  .day .dot { display: block; width: 8px; height: 8px; border-radius: 50%; margin: 4px auto 0; }
+  .day .wd { display: block; font-size: 13px; color: #8fb3a9; }
+  .day .dn { display: block; font-size: 26px; font-weight: 700; color: #f0f7f4; }
+  .day .dot { display: block; width: 10px; height: 10px; border-radius: 50%; margin: 6px auto 0; }
   .dot.booked { background: #5eead4; }
   .dot.out { background: #fb923c; }
   .dot.empty { background: transparent; border: 1px solid #5a6f68; }
   .day .urgent { display: block; font-size: 17px; font-weight: 700; color: #fbbf24; line-height: 1; margin-top: 1px; }
-  .strip-legend { font-size: 11px; color: #8fb3a9; text-align: center; margin: 2px 0 0; }
+  .strip-legend { font-size: 12px; color: #8fb3a9; text-align: center; margin: 4px 0 0; }
   .strip-legend .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 3px 0 10px; vertical-align: baseline; }
   .strip-legend .urg { color: #fbbf24; font-weight: 700; font-size: 13px; margin: 0 3px 0 10px; }
   /* ---- photo lightbox (kept ready for when the bridge exposes photo links) ---- */
@@ -88,12 +93,10 @@
   <h1>Crestwood Retreat</h1>
 
   <div class="datenav">
-    <button type="button" class="btn" id="prevBtn" aria-label="Previous day">&#8249;</button>
     <div class="datewrap">
       <div class="date" id="dateLabel"></div>
       <button type="button" class="todaypill" id="todayBtn">Today</button>
     </div>
-    <button type="button" class="btn" id="nextBtn" aria-label="Next day">&#8250;</button>
   </div>
 
   <div class="weekstrip" id="weekstrip"></div>
@@ -170,10 +173,10 @@ function fetchJSON(url) {
 }
 function loadLive() {
   fetchJSON(BRIDGE_URL + '?action=stays').then(function (j) {
-    liveStays = j; liveStaysOK = true; render(currentDay);
+    liveStays = j; liveStaysOK = true; buildStrip(); render(currentDay);
   }).catch(function () { liveFailed = true; render(currentDay); });
   fetchJSON(BRIDGE_URL + '?action=log').then(function (j) {
-    logEntries = Array.isArray(j) ? j : []; logOK = true; render(currentDay);
+    logEntries = Array.isArray(j) ? j : []; logOK = true; buildStrip(); render(currentDay);
   }).catch(function () { liveFailed = true; render(currentDay); });
 }
 
@@ -293,17 +296,9 @@ function render(s) {
   var hasStay = rows.some(function (r) { return r.kind === 'stay'; });
   var isTurnover = hasOut || hasIn;
 
-  /* date + 7-day strip */
+  /* date + mark the selected day in the strip (strip cells are built once) */
   document.getElementById('dateLabel').textContent = fmtLong(start);
-  var strip = '';
-  for (var n = 0; n < 7; n++) {
-    var dt = addDays(start, n);
-    var mk = marker(dayISO(dt));
-    var mark = (mk === 'urgent') ? '<span class="urgent">!</span>' : '<span class="dot ' + mk + '"></span>';
-    strip += '<div class="day' + (n === 0 ? ' sel' : '') + '"><span class="wd">' + WD[dt.getDay()] + '</span>' +
-      '<span class="dn">' + dt.getDate() + '</span>' + mark + '</div>';
-  }
-  document.getElementById('weekstrip').innerHTML = strip;
+  markSelected();
 
   /* body */
   var out = '<h2>Today&rsquo;s stays</h2>';
@@ -351,12 +346,92 @@ function openLB(src) {
 }
 function closeLB() { document.getElementById('lightbox').hidden = true; }
 document.getElementById('lightbox').addEventListener('click', closeLB);
-document.getElementById('todayBtn').addEventListener('click', function () { goDay(todayISO()); });
-document.getElementById('prevBtn').addEventListener('click', function () {
-  goDay(dayISO(addDays(parseDay(currentDay), -1)));
+/* ---- swipeable day strip ----
+   One long strip of day cells (30 days back, 150 days ahead of today).
+   Drag it left/right with a finger; when the strip settles, the day nearest
+   its centre becomes the selected day and the page follows. Tapping a day
+   selects it too. No arrows, no page-level horizontal scroll. */
+var STRIP_BACK = 30, STRIP_FWD = 150;
+var scrollTimer = null, programmaticScroll = false;
+
+function buildStrip() {
+  var strip = document.getElementById('weekstrip');
+  var savedLeft = strip.scrollLeft;
+  var today = parseDay(todayISO());
+  var lo = addDays(today, -STRIP_BACK), hi = addDays(today, STRIP_FWD);
+  if (startDay) { /* keep a deep-linked day in range, with room around it */
+    var sd = parseDay(startDay);
+    if (sd < lo) lo = addDays(sd, -7);
+    if (sd > hi) hi = addDays(sd, 7);
+  }
+  var html = '';
+  for (var dt = new Date(lo); dt <= hi; dt = addDays(dt, 1)) {
+    var s = dayISO(dt);
+    var mk = marker(s);
+    var mark = (mk === 'urgent') ? '<span class="urgent">!</span>' : '<span class="dot ' + mk + '"></span>';
+    html += '<div class="day" data-day="' + s + '"><span class="wd">' + WD[dt.getDay()] + '</span>' +
+      '<span class="dn">' + dt.getDate() + '</span>' + mark + '</div>';
+  }
+  strip.innerHTML = html;
+  strip.scrollLeft = savedLeft;
+  markSelected();
+}
+function markSelected() {
+  var cells = document.getElementById('weekstrip').children;
+  for (var i = 0; i < cells.length; i++) {
+    cells[i].classList.toggle('sel', cells[i].getAttribute('data-day') === currentDay);
+  }
+}
+function centerDay(s, smooth) {
+  var strip = document.getElementById('weekstrip');
+  var cell = strip.querySelector('[data-day="' + s + '"]');
+  if (!cell) return;
+  var r = strip.getBoundingClientRect();
+  var cr = cell.getBoundingClientRect();
+  var delta = (cr.left + cr.width / 2) - (r.left + r.width / 2);
+  programmaticScroll = true;
+  strip.scrollTo({ left: strip.scrollLeft + delta, behavior: smooth ? 'smooth' : 'auto' });
+  /* ignore scroll events while the smooth scroll animates, so a day the
+     strip passes on the way can't briefly become selected */
+  setTimeout(function () { programmaticScroll = false; }, smooth ? 600 : 50);
+}
+function dayNearestCenter() {
+  var strip = document.getElementById('weekstrip');
+  var r = strip.getBoundingClientRect();
+  var mid = r.left + r.width / 2;
+  var best = null, bestDist = Infinity;
+  var cells = strip.children;
+  for (var i = 0; i < cells.length; i++) {
+    var cr = cells[i].getBoundingClientRect();
+    var c = cr.left + cr.width / 2;
+    var d = Math.abs(c - mid);
+    if (d < bestDist) { bestDist = d; best = cells[i]; }
+  }
+  return best ? best.getAttribute('data-day') : null;
+}
+function onStripSettled() {
+  if (programmaticScroll) return;
+  var s = dayNearestCenter();
+  if (s && s !== currentDay) goDay(s);
+}
+var stripEl = document.getElementById('weekstrip');
+stripEl.addEventListener('scroll', function () {
+  if (programmaticScroll) return;
+  if (scrollTimer) clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(onStripSettled, 250);
+}, { passive: true });
+stripEl.addEventListener('scrollend', onStripSettled);
+stripEl.addEventListener('click', function (e) {
+  var cell = e.target.closest ? e.target.closest('.day') : null;
+  if (!cell) return;
+  var s = cell.getAttribute('data-day');
+  if (!s) return;
+  if (s !== currentDay) goDay(s);
+  centerDay(s, true);
 });
-document.getElementById('nextBtn').addEventListener('click', function () {
-  goDay(dayISO(addDays(parseDay(currentDay), 1)));
+document.getElementById('todayBtn').addEventListener('click', function () {
+  goDay(todayISO());
+  centerDay(todayISO(), true);
 });
 
 /* ---- boot: ?date=YYYY-MM-DD (deep link / testing), else today ---- */
@@ -366,7 +441,9 @@ var bridgeParam = params.get('bridge');
 if (bridgeParam) BRIDGE_URL = bridgeParam;
 var startDay = params.get('date');
 if (!startDay || !/^\d{4}-\d{2}-\d{2}$/.test(startDay) || isNaN(parseDay(startDay).getTime())) startDay = todayISO();
+buildStrip();
 render(startDay);
+centerDay(startDay, false);
 loadLive();
 </script>
 </body>
