@@ -49,6 +49,8 @@
   .card .flag.ok { color: #34d399; }
   .card .flag.first { color: #8fb3a9; }
   .card .check { font-size: 40px; color: #2dd4bf; }
+  .thankbox { margin-top: 14px; padding: 14px; border: 1px solid #2dd4bf; border-radius: 12px;
+              background: rgba(13, 148, 136, 0.18); font-size: 22px; font-weight: 700; color: #5eead4; }
   .err { background: #3b1210; border: 1px solid #7f1d1d; color: #fca5a5;
          border-radius: 12px; padding: 14px; margin-top: 16px; font-size: 15px; display: none; }
   .logcard { background: rgba(22, 38, 37, 0.45); border: 1px solid #23403a; border-radius: 12px;
@@ -114,7 +116,7 @@
       <span class="num" id="num-damaged">0</span>
       <button class="btn plus" onclick="step('damaged', 1, 10)" aria-label="more damaged">+</button>
     </div>
-    <button class="big" onclick="goTo(2)">Done &mdash; next</button>
+    <button class="big" onclick="goTo(2)">Next</button>
   </div>
 
   <div id="part2" hidden>
@@ -122,7 +124,7 @@
     <p class="hint">How many clean towels did you leave in the house for the next guest?</p>
     <div id="placedRows"></div>
     <textarea id="notes" placeholder="Notes (optional)"></textarea>
-    <button class="big" id="saveBtn" onclick="save()">Save</button>
+    <button class="big" id="saveBtn" onclick="save()">Next</button>
     <button class="ghost" onclick="goTo(1)">&larr; Back</button>
     <div class="err" id="err"></div>
   </div>
@@ -130,10 +132,10 @@
   <div id="done" hidden>
     <div class="card">
       <div class="check">&#10003;</div>
-      <div class="flag ok" id="doneFlag">Thank you!</div>
       <p style="color:#8fb3a9; margin: 4px 0 0;">Your entry has been saved.</p>
+      <div class="thankbox">Thank you, Madison!</div>
     </div>
-    <button class="ghost" onclick="reset()">Start a new count</button>
+    <button class="big" onclick="reset()">Done</button>
   </div>
 
 
@@ -278,9 +280,6 @@
   }
 
   function showDone() {
-    var flagEl = document.getElementById('doneFlag');
-    flagEl.textContent = savedFlag;
-    flagEl.className = 'flag ' + flagClass(savedFlag);
     document.getElementById('part1').hidden = true;
     document.getElementById('part2').hidden = true;
     document.getElementById('part3').hidden = true;
@@ -409,7 +408,7 @@
         err.textContent = 'Sorry — that did not save. Please check your connection and try again. (' + (e && e.message ? e.message : 'unknown error') + ')';
         err.style.display = 'block';
         btn.disabled = false;
-        btn.textContent = 'Save';
+        btn.textContent = 'Next';
       });
   }
 
@@ -434,7 +433,7 @@
     document.getElementById('photoErr').style.display = 'none';
     var btn = document.getElementById('saveBtn');
     btn.disabled = false;
-    btn.textContent = 'Save';
+    btn.textContent = 'Next';
     refreshButtons();
     goTo(1);
   }
